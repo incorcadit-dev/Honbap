@@ -1,4 +1,4 @@
-package com.example.jeotdori
+package com.example.honbap
 
 import org.junit.Test
 

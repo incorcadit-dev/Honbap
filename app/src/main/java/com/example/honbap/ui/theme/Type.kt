@@ -1,4 +1,4 @@
-package com.example.jeotdori.ui.theme
+package com.example.honbap.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -6,9 +6,9 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.example.jeotdori.R
+import com.example.honbap.R
 
-// 나눔스퀘어 라운드 (NanumSquare Round), bundled in res/font
+
 val NanumSquareRound = FontFamily(
     Font(R.font.nanum_square_round_l, FontWeight.Light),
     Font(R.font.nanum_square_round_r, FontWeight.Normal),
