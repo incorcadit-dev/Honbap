@@ -1,0 +1,104 @@
+{
+  "app/build.gradle.kts": {
+    "mtime": 1793669117.4276142,
+    "seen": 1793765774.236507,
+    "ast_hash": "2328b3b7ea82033827ad45b12d3bebcd",
+    "semantic_hash": "2328b3b7ea82033827ad45b12d3bebcd"
+  },
+  "app/src/androidTest/java/com/example/honbap/ExampleInstrumentedTest.kt": {
+    "mtime": 1793669117.4278889,
+    "seen": 1793765774.23651,
+    "ast_hash": "a978037383948f72e50151727c2c500a",
+    "semantic_hash": "a978037383948f72e50151727c2c500a"
+  },
+  "app/src/main/java/com/example/honbap/MainActivity.kt": {
+    "mtime": 1793669117.4282537,
+    "seen": 1793765774.236512,
+    "ast_hash": "f36bbf9057b0d8a9d583ef55439bedb7",
+    "semantic_hash": "f36bbf9057b0d8a9d583ef55439bedb7"
+  },
+  "app/src/main/java/com/example/honbap/ui/theme/Color.kt": {
+    "mtime": 1793669117.428377,
+    "seen": 1793765774.2365131,
+    "ast_hash": "3d25491477cd0dc96bed5b1bd4ea9c45",
+    "semantic_hash": "3d25491477cd0dc96bed5b1bd4ea9c45"
+  },
+  "app/src/main/java/com/example/honbap/ui/theme/Theme.kt": {
+    "mtime": 1793669117.428439,
+    "seen": 1793765774.236514,
+    "ast_hash": "1c42c787dbe3201b0b6512546ce9b4e1",
+    "semantic_hash": "1c42c787dbe3201b0b6512546ce9b4e1"
+  },
+  "app/src/main/java/com/example/honbap/ui/theme/Type.kt": {
+    "mtime": 1793669117.4285018,
+    "seen": 1793765774.236514,
+    "ast_hash": "a9605b5f565ad94b207dfeffa1c6a0c8",
+    "semantic_hash": "a9605b5f565ad94b207dfeffa1c6a0c8"
+  },
+  "app/src/main/res/raw/screen_01.json": {
+    "mtime": 1793669117.4394102,
+    "seen": 1793765774.236515,
+    "ast_hash": "63b25c90418ef4e5771e809479369dbd",
+    "semantic_hash": "63b25c90418ef4e5771e809479369dbd"
+  },
+  "app/src/main/res/raw/screen_02.json": {
+    "mtime": 1793669117.4396396,
+    "seen": 1793765774.236516,
+    "ast_hash": "a20de341e6b607587fd02e79ae79196d",
+    "semantic_hash": "a20de341e6b607587fd02e79ae79196d"
+  },
+  "app/src/main/res/raw/screen_03.json": {
+    "mtime": 1793669117.4398308,
+    "seen": 1793765774.2365172,
+    "ast_hash": "37fa3cbce1e6439ba5dd2b4020480785",
+    "semantic_hash": "37fa3cbce1e6439ba5dd2b4020480785"
+  },
+  "app/src/main/res/raw/screen_04.json": {
+    "mtime": 1793669117.4399805,
+    "seen": 1793765774.2365172,
+    "ast_hash": "05ed4e05f2d4db6abd5e9a44cbdcb1fd",
+    "semantic_hash": "05ed4e05f2d4db6abd5e9a44cbdcb1fd"
+  },
+  "app/src/main/res/raw/screen_05.json": {
+    "mtime": 1793669117.440109,
+    "seen": 1793765774.236518,
+    "ast_hash": "1fc8bda04d0618d233a2f5b4335c0aaa",
+    "semantic_hash": "1fc8bda04d0618d233a2f5b4335c0aaa"
+  },
+  "app/src/main/res/raw/screen_06.json": {
+    "mtime": 1793669117.4403377,
+    "seen": 1793765774.2365189,
+    "ast_hash": "82aa61e04d8b0e3c3770c1e4b62507f7",
+    "semantic_hash": "82aa61e04d8b0e3c3770c1e4b62507f7"
+  },
+  "app/src/main/res/raw/screen_07.json": {
+    "mtime": 1793669117.4404871,
+    "seen": 1793765774.23652,
+    "ast_hash": "0b8d43ae212733dab148eefddec5f05a",
+    "semantic_hash": "0b8d43ae212733dab148eefddec5f05a"
+  },
+  "app/src/test/java/com/example/honbap/ExampleUnitTest.kt": {
+    "mtime": 1793669117.441199,
+    "seen": 1793765774.23652,
+    "ast_hash": "a240940bc0627fccaf68aae504ae2a29",
+    "semantic_hash": "a240940bc0627fccaf68aae504ae2a29"
+  },
+  "build.gradle.kts": {
+    "mtime": 1793669117.4412718,
+    "seen": 1793765774.236521,
+    "ast_hash": "f49e4fcefdb4de67e72283440b2f3b75",
+    "semantic_hash": "f49e4fcefdb4de67e72283440b2f3b75"
+  },
+  "gradlew": {
+    "mtime": 1793669117.441872,
+    "seen": 1793765774.236522,
+    "ast_hash": "266606e78242737ef3da02a80ea0564d",
+    "semantic_hash": "266606e78242737ef3da02a80ea0564d"
+  },
+  "settings.gradle.kts": {
+    "mtime": 1793669117.4419994,
+    "seen": 1793765774.236522,
+    "ast_hash": "d0f0bc9c3be53952b32897b5e01d3ec3",
+    "semantic_hash": "d0f0bc9c3be53952b32897b5e01d3ec3"
+  }
+}
