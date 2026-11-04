@@ -10,11 +10,39 @@ val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
+//Main colors
 
-val DarkBlue = Color(0xFF1F8F8B)
-val LightBlue = Color(0xFF64CCC9)
+val Mint = Color(0xFF64CCC9)
+val MintStrong = Color(0xff1F8F8B)
+val MintSoft = Color(0xFFDCF4F3)
+val MintSoftSubtle = Color(0xFFDCF4F3)
 
-var LightGray = Color(0xFFA7B7B6)
-var DarkGray = Color(0xFF5B6B6B)
+// Type
 
-var GetStarted = Color(0xFFF5F8F8)
+val TextPrimiry = Color(0xFF0F1F1F)
+val TextSecondary = Color(0xFF5B6B6B)
+var TextTernary  = Color(0xFFA7B7B6)
+
+//Surface and Border
+
+val BgColor = Color(0xFFFAF9F6)
+val BgSurface = Color(0xFFFFFFFF)
+val Tint = Color(0xFFF0F6F6)
+
+val Sceleton = Color(0xFFEFEDE8)
+val SceletonSubtle = Color(0xFFF3F1EC)
+val BorderDef = Color(0xFFDCE8E7)
+val BorderDots = Color(0xFFDAD8D1)
+
+
+
+//Illustrations
+
+val Yellow = Color(0xFFFFC23D)
+val Tomato = Color(0xFFE8553A)
+val Orange = Color(0xFFFAF9F6)
+val Blush = Color(0xFFFF8E7A)
+val Steel = Color(0xFF5B6170)
+val Land = Color(0xFFE3DED3)
+val Park = Color(0xFFCFE7C3)
+val Woter = Color(0xFFB8D7F1)

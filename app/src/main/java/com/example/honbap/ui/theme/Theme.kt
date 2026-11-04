@@ -10,18 +10,16 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import com.example.honbap.ui.theme.DarkBlue
-import com.example.honbap.ui.theme.LightBlue
 
 private val DarkColorScheme = darkColorScheme(
-    primary = DarkBlue,
-    secondary = LightBlue,
+    primary = MintStrong,
+    secondary = Mint,
     tertiary = Pink80
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = DarkBlue,
-    secondary = LightBlue,
+    primary = MintStrong,
+    secondary = Mint,
     tertiary = Pink40
 )
 
@@ -45,6 +43,7 @@ fun HonbapTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = Shapes,
         content = content
     )
 }
