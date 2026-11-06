@@ -81,6 +81,18 @@ fun HandleLogin(email: String, password: String, onResult: (String?) -> Unit) {
         .addOnCompleteListener { onResult(if (it.isSuccessful) null else authErrorMessage(it.exception)) }
 }
 
+// 이메일 열거 보호가 켜져 있으면 가입되지 않은 이메일이어도 성공으로 응답함
+fun HandlePasswordReset(email: String, onResult: (String?) -> Unit) {
+    if (email.isBlank()) {
+        onResult("비밀번호를 재설정할 이메일을 입력해주세요.")
+        return
+    }
+    val auth = FirebaseAuth.getInstance()
+    auth.setLanguageCode("ko")
+    auth.sendPasswordResetEmail(email.trim())
+        .addOnCompleteListener { onResult(if (it.isSuccessful) null else authErrorMessage(it.exception)) }
+}
+
 private fun authErrorMessage(e: Exception?): String = when ((e as? FirebaseAuthException)?.errorCode) {
     "ERROR_INVALID_EMAIL" -> "이메일 형식이 올바르지 않아요."
     "ERROR_WEAK_PASSWORD" -> "비밀번호는 6자 이상이어야 해요."
@@ -261,15 +273,28 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                     )
                 }
 
-                TextButton(
-                    onClick = {},
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text(
-                        text = "비밀번호를 잊으셨나요?",
-                        style = HonbapTextStyles.captionBold,
-                        color = TextSecondary
-                    )
+                if (logInState.value) {
+                    TextButton(
+                        enabled = !loading.value,
+                        onClick = {
+                            loading.value = true
+                            errorState.value = null
+                            HandlePasswordReset(emailState.value) { error ->
+                                loading.value = false
+                                errorState.value = error
+                                if (error == null) {
+                                    Toast.makeText(context, "비밀번호 재설정 메일을 보냈어요. 메일함을 확인해주세요.", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(
+                            text = "비밀번호를 잊으셨나요?",
+                            style = HonbapTextStyles.captionBold,
+                            color = TextSecondary
+                        )
+                    }
                 }
             }
 

@@ -2,12 +2,16 @@ package com.example.honbap.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.honbap.ui.favorite.FavoriteScreen
 import com.example.honbap.ui.getStarted.GetStarted
 import com.example.honbap.ui.logInPage.LogInPage
+import com.example.honbap.ui.mainPage.MainPage
+import com.example.honbap.ui.myProfile.MyProfileScreen
 import com.example.honbap.ui.onBoarding.OnBoarding
 
 @Composable
@@ -16,6 +20,16 @@ fun AppNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Routes.ONBOARDING
 ) {
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -39,11 +53,49 @@ fun AppNavHost(
         }
 
         composable(Routes.LOGIN) {
-            LogInPage(startWithRegister = false)
+            LogInPage(
+                startWithRegister = false,
+                onAuthSuccess = {
+                    navController.navigate(Routes.MAIN) {
+                        popUpTo(Routes.GET_STARTED) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(Routes.REGISTER) {
-            LogInPage(startWithRegister = true)
+            LogInPage(
+                startWithRegister = true,
+                onAuthSuccess = {
+                    navController.navigate(Routes.MAIN) {
+                        popUpTo(Routes.GET_STARTED) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.MAIN) {
+            MainPage(
+                onSearchClick = { navigateToTab(Routes.MAIN) },
+                onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+            )
+        }
+
+        composable(Routes.FAVORITE) {
+            FavoriteScreen(
+                onSearchClick = { navigateToTab(Routes.MAIN) },
+                onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+            )
+        }
+
+        composable(Routes.MY_PROFILE) {
+            MyProfileScreen(
+                onSearchClick = { navigateToTab(Routes.MAIN) },
+                onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+            )
         }
     }
 }

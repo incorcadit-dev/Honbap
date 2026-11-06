@@ -13,9 +13,10 @@ val Pink40 = Color(0xFF7D5260)
 //Main colors
 
 val Mint = Color(0xFF64CCC9)
-val MintStrong = Color(0xff1F8F8B)
+val MintStrong = Color(0xff64CCC9)
 val MintSoft = Color(0xFFDCF4F3)
 val MintSoftSubtle = Color(0xFFDCF4F3)
+val Cream = Color(0xFFE9F8F7)
 
 // Type
 
