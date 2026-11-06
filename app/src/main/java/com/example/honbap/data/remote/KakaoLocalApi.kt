@@ -18,6 +18,17 @@ interface KakaoLocalApi {
         @Query("sort") sort: String = SORT_ACCURACY
     ): KakaoSearchResponse
 
+    @GET("v2/local/search/category.json")
+    suspend fun searchCategory(
+        @Query("category_group_code") categoryGroupCode: String = CATEGORY_RESTAURANT,
+        @Query("x") longitude: String,
+        @Query("y") latitude: String,
+        @Query("radius") radius: Int = 2000,
+        @Query("page") page: Int = 1,
+        @Query("size") size: Int = 15,
+        @Query("sort") sort: String = SORT_DISTANCE
+    ): KakaoSearchResponse
+
     companion object {
         const val BASE_URL = "https://dapi.kakao.com/"
         const val CATEGORY_RESTAURANT = "FD6"   // 음식점 한정
