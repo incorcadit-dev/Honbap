@@ -102,7 +102,12 @@ fun AppNavHost(
             MyProfileScreen(
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
-                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },
+                onLogout = {
+                    navController.navigate(Routes.GET_STARTED) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
             )
         }
     }
