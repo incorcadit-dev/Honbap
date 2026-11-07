@@ -1,9 +1,9 @@
 package com.example.honbap.data.mapper
 
-import com.example.honbap.data.model.PlaceEntity
+import com.example.honbap.data.model.Place
 import com.example.honbap.data.remote.dto.PlaceDto
 
-fun PlaceDto.toEntity(keyword: String): PlaceEntity = PlaceEntity(
+fun PlaceDto.toPlace(): Place = Place(
     id = id,
     name = placeName,
     category = categoryName,
@@ -13,9 +13,8 @@ fun PlaceDto.toEntity(keyword: String): PlaceEntity = PlaceEntity(
     lat = y.toDoubleOrNull() ?: 0.0,    // y가 위도
     lng = x.toDoubleOrNull() ?: 0.0,    // x가 경도
     placeUrl = placeUrl,
-    keyword = keyword,
-    cachedAt = System.currentTimeMillis()
+    distance = distance
 )
 
-fun List<PlaceDto>.toEntityList(keyword: String): List<PlaceEntity> =
-    map { it.toEntity(keyword) }
+fun List<PlaceDto>.toPlaceList(): List<Place> =
+    map { it.toPlace() }
