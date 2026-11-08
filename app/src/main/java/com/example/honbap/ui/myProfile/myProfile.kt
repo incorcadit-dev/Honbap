@@ -43,6 +43,11 @@ import com.example.honbap.ui.theme.HonbapTheme
 import com.example.honbap.ui.theme.MintStrong
 import com.example.honbap.ui.theme.Shapes
 
+fun HandleLogout(onLogout: () -> Unit) {
+    FirebaseAuth.getInstance().signOut()
+    onLogout()
+}
+
 @Composable
 fun MyProfileScreen(
     onSearchClick: () -> Unit = {},
@@ -190,10 +195,7 @@ fun MyProfileScreen(
                 }
 
                 Button(
-                    onClick = {
-                        FirebaseAuth.getInstance().signOut()
-                        onLogout()
-                    },
+                    onClick = { HandleLogout(onLogout) },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.White,
                         contentColor = Color.Black
