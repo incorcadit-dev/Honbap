@@ -1,6 +1,10 @@
 package com.example.honbap.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.example.honbap.data.setOnboardingDone
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -20,6 +24,9 @@ fun AppNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Routes.ONBOARDING
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     fun navigateToTab(route: String) {
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -38,6 +45,7 @@ fun AppNavHost(
         composable(Routes.ONBOARDING) {
             OnBoarding(
                 onFinishOnboarding = {
+                    scope.launch { context.setOnboardingDone() }
                     navController.navigate(Routes.GET_STARTED) {
                         popUpTo(Routes.ONBOARDING) { inclusive = true }
                     }
@@ -100,6 +108,11 @@ fun AppNavHost(
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
                 onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },
+                onLogout = {
+                    navController.navigate(Routes.GET_STARTED) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
             )
         }
     }

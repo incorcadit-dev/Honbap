@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.honbap.R
+import com.google.firebase.auth.FirebaseAuth
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.NavBar
 import com.example.honbap.ui.theme.HonbapGray
@@ -42,15 +43,12 @@ import com.example.honbap.ui.theme.HonbapTheme
 import com.example.honbap.ui.theme.MintStrong
 import com.example.honbap.ui.theme.Shapes
 
-
-fun HandleLogout() {
-        print("logout")
-}
 @Composable
 fun MyProfileScreen(
     onSearchClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
     onMyPageClick: () -> Unit = {},
+    onLogout: () -> Unit = {}
 ) {
     Scaffold(
         bottomBar = {
@@ -192,7 +190,10 @@ fun MyProfileScreen(
                 }
 
                 Button(
-                    onClick = { HandleLogout() },
+                    onClick = {
+                        FirebaseAuth.getInstance().signOut()
+                        onLogout()
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.White,
                         contentColor = Color.Black
