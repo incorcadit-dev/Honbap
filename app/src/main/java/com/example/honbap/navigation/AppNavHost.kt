@@ -41,6 +41,11 @@ fun AppNavHost(
                     navController.navigate(Routes.GET_STARTED) {
                         popUpTo(Routes.ONBOARDING) { inclusive = true }
                     }
+                },
+                onSkip = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                    }
                 }
             )
         }
@@ -94,7 +99,7 @@ fun AppNavHost(
             MyProfileScreen(
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
-                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },
             )
         }
     }

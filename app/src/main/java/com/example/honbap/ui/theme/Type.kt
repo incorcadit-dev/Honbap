@@ -69,7 +69,7 @@ object HonbapTextStyles {
     /** Regular 17/26 — text fields, list rows */
     val bodyL = honbapStyle(FontWeight.Normal, 17.sp, 26.sp)
 
-    /** Regular 15/22 — body text, reviews, placeholders */
+    /** Regular horizontalArrangement = Arrangement.SpaceBetween/22 — body text, reviews, placeholders */
     val bodyM = honbapStyle(FontWeight.Normal, 15.sp, 22.sp)
 
     /** Bold 15/20 — ratings, emphasis in text */

@@ -17,6 +17,7 @@ val MintStrong = Color(0xff64CCC9)
 val MintSoft = Color(0xFFDCF4F3)
 val MintSoftSubtle = Color(0xFFDCF4F3)
 val Cream = Color(0xFFE9F8F7)
+val HonbapGray = Color(0xFFDCE8E7)
 
 // Type
 

@@ -42,7 +42,8 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun OnBoarding(
     modifier: Modifier = Modifier,
-    onFinishOnboarding: () -> Unit = {}
+    onFinishOnboarding: () -> Unit = {},
+    onSkip: () -> Unit = {}
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
     val scope = rememberCoroutineScope()
@@ -51,12 +52,6 @@ fun OnBoarding(
         if (pagerState.currentPage == 0) {
             delay(3.seconds)
             pagerState.animateScrollToPage(1)
-        }
-    }
-
-    val onSkip: () -> Unit = {
-        scope.launch {
-            pagerState.animateScrollToPage(3)
         }
     }
 
