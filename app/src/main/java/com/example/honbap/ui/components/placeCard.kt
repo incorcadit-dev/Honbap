@@ -36,7 +36,11 @@ import com.example.honbap.ui.theme.MintStrong
 import com.example.honbap.ui.theme.HonbapRadius
 
 @Composable
-fun PlaceCard(modifier: Modifier = Modifier) {
+fun PlaceCard(
+    modifier: Modifier = Modifier,
+    name: String = "멘야 소라",
+    subtitle: String = "라멘 · 350m"
+) {
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -66,13 +70,13 @@ fun PlaceCard(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(start = 14.dp)
             ) {
                 Text(
-                    text = "멘야 소라",
+                    text = name,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black,
                 )
                 Text(
-                    text = "라멘 · 350m",
+                    text = subtitle,
                     color = Color.Gray
                 )
                 Text(

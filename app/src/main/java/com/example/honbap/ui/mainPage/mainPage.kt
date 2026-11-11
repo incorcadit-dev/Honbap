@@ -19,7 +19,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import com.example.honbap.data.model.Place
+import com.example.honbap.data.repository.PlaceRepository
+import com.example.honbap.util.Resource
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +64,26 @@ fun MainPage(
 
     var activeBtn by remember { mutableStateOf("거리순") }
     var textState by remember { mutableStateOf("") }
+    val repository = remember { PlaceRepository() }
+    var places by remember { mutableStateOf<List<Place>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    // 입력이 멈춘 뒤 0.4초 후 호출, 빈 입력이면 주변 음식점 (이전 호출은 자동 취소됨)
+    LaunchedEffect(textState) {
+        loading = true
+        if (textState.isNotBlank()) delay(400)
+        val result = if (textState.isBlank()) repository.getNearbyPlaces()
+        else repository.searchPlaces(textState.trim())
+        when (result) {
+            is Resource.Success -> { places = result.data; error = null }
+            is Resource.Error -> { places = emptyList(); error = result.message }
+        }
+        loading = false
+    }
+    // 1km 필터는 클라이언트에서 거리(m)로 거름
+    val shown = if (activeBtn == "학교 기준 1km")
+        places.filter { (it.distance.toIntOrNull() ?: Int.MAX_VALUE) <= 1000 } else places
 
     Scaffold(
         bottomBar = {
@@ -81,6 +109,7 @@ fun MainPage(
                 TextField(
                     value = textState,
                     onValueChange = { textState = it },
+                    placeholder = { Text("음식점 검색") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .dropShadow(
@@ -146,10 +175,14 @@ fun MainPage(
 
 
             Spacer(modifier = Modifier.height(19.dp))
-           if (false){
+           if (loading) {
+               Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
+                   CircularProgressIndicator()
+               }
+           } else if (shown.isNotEmpty()) {
                Row {
                    Text(
-                       text = "근처 음식점 15곳",
+                       text = "음식점 ${shown.size}곳",
 
                    )
                }
@@ -157,15 +190,15 @@ fun MainPage(
 
                //Cards Container
                Column(
-                   modifier = Modifier.padding(top = 19.dp),
+                   modifier = Modifier.padding(top = 19.dp).verticalScroll(rememberScrollState()),
                    verticalArrangement = Arrangement.spacedBy(10.dp)
-
                ) {
-                   PlaceCard()
-                   PlaceCard()
-                   PlaceCard()
-                   PlaceCard()
-                   PlaceCard()
+                   shown.forEach {
+                       PlaceCard(
+                           name = it.name,
+                           subtitle = "${it.category.substringAfterLast(" > ")} · ${it.distance}m"
+                       )
+                   }
                }
 
            }else{
@@ -180,14 +213,14 @@ fun MainPage(
                    Spacer(modifier = Modifier.height(29.dp))
 
                    Text(
-                       text = "검색 결과가 없어요",
+                       text = if (error != null) "불러오지 못했어요" else "검색 결과가 없어요",
                        style = HonbapTextStyles.headingM
                    )
 
                    Spacer(modifier = Modifier.height(15.dp))
 
                    Text(
-                       text = "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
+                       text = error ?: "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
                        style = HonbapTextStyles.bodyM,
                        color = Color.Gray,
                        textAlign = TextAlign.Center
