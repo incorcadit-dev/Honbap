@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.example.honbap.ui.theme.Cream
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.R
+import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
 import com.example.honbap.ui.theme.HonbapRadius
@@ -41,7 +42,7 @@ fun FavoriteCard(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(92.dp),
         shape = HonbapShapes.xl,
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = BgSurface),
     ) {
         Row(
             modifier = Modifier

@@ -71,7 +71,7 @@ fun FavoriteScreen(
             )
 
 
-            if (true) {
+            if (false) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

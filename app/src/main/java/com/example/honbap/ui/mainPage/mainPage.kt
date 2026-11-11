@@ -1,17 +1,50 @@
 package com.example.honbap.ui.mainPage
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.NavBar
+import com.example.honbap.ui.theme.BgSurface
+import com.example.honbap.ui.components.FavoriteCard
+import com.example.honbap.ui.theme.HonbapGray
+import com.example.honbap.ui.theme.Mint
+import com.example.honbap.R
+import com.example.honbap.ui.components.HonbapLottie
+import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.HonbapTextStyles
 
 @Composable
@@ -20,6 +53,10 @@ fun MainPage(
     onFavoriteClick: () -> Unit = {},
     onMyPageClick: () -> Unit = {}
 ) {
+
+    var activeBtn by remember { mutableStateOf("거리순") }
+    var textState by remember { mutableStateOf("") }
+
     Scaffold(
         bottomBar = {
             NavBar(
@@ -30,18 +67,181 @@ fun MainPage(
             )
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(color = Color.Red)
-            ,
-            contentAlignment = Alignment.Center
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+
         ) {
-            Text(
-                text = "메인 / 검색 화면",
-                style = HonbapTextStyles.headingXl
-            )
+            Box(
+                contentAlignment = Alignment.CenterStart,
+
+            ){
+                TextField(
+                    value = textState,
+                    onValueChange = { textState = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .dropShadow(
+                            shape = RoundedCornerShape(30.dp),
+                            shadow = Shadow(
+                                color = Color.Black.copy(alpha = 0.08f),
+                                radius = 12.dp,
+                                offset = DpOffset(0.dp, 4.dp)
+                            )
+                        ),
+                    shape = RoundedCornerShape(30.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = BgSurface,
+                        unfocusedContainerColor = BgSurface,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    ),
+                    singleLine = true,
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_search),
+                            contentDescription = "Search"
+                        )
+                    }
+                )
+
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilledTonalButton(
+                    onClick = { activeBtn = "거리순" },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = if (activeBtn == "거리순") Mint else Color.White,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
+                    border = if (activeBtn != "거리순") BorderStroke(1.dp, HonbapGray) else null
+                ) {
+                    Text(
+                        text = "거리순",
+                        style = HonbapTextStyles.bodyM
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = { activeBtn = "학교 기준 1km" },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = if (activeBtn == "학교 기준 1km") Mint else Color.White
+                    ),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, HonbapGray)
+                ) {
+                    Text(
+                        text = "학교 기준 1km",
+                        style = HonbapTextStyles.bodyM
+                    )
+                }
+            }
+
+
+
+            Spacer(modifier = Modifier.height(19.dp))
+           if (false){
+               Row {
+                   Text(
+                       text = "근처 음식점 15곳",
+
+                   )
+               }
+
+
+               //Cards Container
+               Column(
+                   modifier = Modifier.padding(top = 19.dp),
+                   verticalArrangement = Arrangement.spacedBy(10.dp)
+
+               ) {
+                   FavoriteCard()
+                   FavoriteCard()
+                   FavoriteCard()
+                   FavoriteCard()
+                   FavoriteCard()
+               }
+
+           }else{
+               Column(
+                   modifier = Modifier.fillMaxWidth().padding(top = 26.dp),
+                   horizontalAlignment = Alignment.CenterHorizontally,
+               ) {
+                   HonbapLottie(
+                       res = R.raw.screen_14
+                   )
+
+                   Spacer(modifier = Modifier.height(29.dp))
+
+                   Text(
+                       text = "검색 결과가 없어요",
+                       style = HonbapTextStyles.headingM
+                   )
+
+                   Spacer(modifier = Modifier.height(15.dp))
+
+                   Text(
+                       text = "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
+                       style = HonbapTextStyles.bodyM,
+                       color = Color.Gray,
+                       textAlign = TextAlign.Center
+                   )
+
+                   Row(
+                       modifier = Modifier.padding(top = 24.dp),
+                       horizontalArrangement = Arrangement.spacedBy(16.dp)
+                   ) {
+                       FilledTonalButton(
+                           onClick = {textState = "한식"},
+                           colors = ButtonDefaults.filledTonalButtonColors(
+                               containerColor = BgColor
+                           ),
+                           border = BorderStroke(1.dp, HonbapGray)
+                       ) {
+                           Text(
+                               text = "한식"
+                           )
+                       }
+                       FilledTonalButton(
+                           onClick = { textState = "카페"},
+                           colors = ButtonDefaults.filledTonalButtonColors(
+                               containerColor = BgColor
+                           ),
+                           border = BorderStroke(1.dp, HonbapGray)
+                       ) {
+                           Text(
+                               text = "카페"
+                           )
+                       }
+                       FilledTonalButton(
+                           onClick = {textState = "라멘"},
+                           colors = ButtonDefaults.filledTonalButtonColors(
+                               containerColor = BgColor
+                           ),
+                           border = BorderStroke(1.dp, HonbapGray)
+                       ) {
+                           Text(
+                               text = "라멘"
+                           )
+                       }
+                   }
+               }
+
+           }
+
         }
+
     }
+}
+
+@Preview
+@Composable
+fun MainPagePreview() {
+    MainPage()
 }

@@ -14,13 +14,17 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = MintStrong,
     secondary = Mint,
-    tertiary = Pink80
+    tertiary = Pink80,
+    background = BgColor,
+    surface = BgSurface,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = MintStrong,
     secondary = Mint,
-    tertiary = Pink40
+    tertiary = Pink40,
+    background = BgColor,
+    surface = BgSurface,
 )
 
 @Composable
