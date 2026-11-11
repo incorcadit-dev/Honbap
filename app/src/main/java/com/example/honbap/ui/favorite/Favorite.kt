@@ -32,7 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.honbap.R
 import com.example.honbap.navigation.Routes
-import com.example.honbap.ui.components.FavoriteCard
+import com.example.honbap.ui.components.PlaceCard
 import com.example.honbap.ui.components.HonbapLottie
 import com.example.honbap.ui.components.NavBar
 import com.example.honbap.ui.theme.HonbapTextStyles
@@ -130,7 +130,7 @@ fun FavoriteScreen(
                         contentPadding = PaddingValues(bottom = 80.dp)
                     ) {
                         items(30) {
-                            FavoriteCard()
+                            PlaceCard()
                         }
                     }
 

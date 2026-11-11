@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.NavBar
 import com.example.honbap.ui.theme.BgSurface
-import com.example.honbap.ui.components.FavoriteCard
+import com.example.honbap.ui.components.PlaceCard
 import com.example.honbap.ui.theme.HonbapGray
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.R
@@ -161,11 +161,11 @@ fun MainPage(
                    verticalArrangement = Arrangement.spacedBy(10.dp)
 
                ) {
-                   FavoriteCard()
-                   FavoriteCard()
-                   FavoriteCard()
-                   FavoriteCard()
-                   FavoriteCard()
+                   PlaceCard()
+                   PlaceCard()
+                   PlaceCard()
+                   PlaceCard()
+                   PlaceCard()
                }
 
            }else{

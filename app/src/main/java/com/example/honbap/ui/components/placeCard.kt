@@ -36,7 +36,7 @@ import com.example.honbap.ui.theme.MintStrong
 import com.example.honbap.ui.theme.HonbapRadius
 
 @Composable
-fun FavoriteCard(modifier: Modifier = Modifier) {
+fun PlaceCard(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -109,6 +109,6 @@ fun FavoriteCard(modifier: Modifier = Modifier) {
 
 @Preview(showBackground = true, backgroundColor = 0xFFFF0000)
 @Composable
-private fun FavoriteCardPreview() {
-    FavoriteCard(modifier = Modifier.padding(16.dp))
+private fun PlaceCardPreview() {
+    PlaceCard(modifier = Modifier.padding(16.dp))
 }
