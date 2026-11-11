@@ -55,6 +55,9 @@ fun MyProfileScreen(
     onMyPageClick: () -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
+    val user = FirebaseAuth.getInstance().currentUser
+    val name = user?.displayName?.takeIf { it.isNotBlank() } ?: "이름 없음"
+    val email = user?.email.orEmpty()
     Scaffold(
         bottomBar = {
             NavBar(
@@ -88,12 +91,12 @@ fun MyProfileScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "홍길동",
+                text = name,
                 style = HonbapTextStyles.headingS
             )
             Spacer(modifier = Modifier.height(9.dp))
             Text(
-                text = "mina@onulhonbap.app",
+                text = email,
                 color = Color.Gray
             )
             Spacer(modifier = Modifier.height(37.dp))
@@ -114,7 +117,7 @@ fun MyProfileScreen(
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "박미나",
+                        text = name,
                         fontSize = 15.sp
                     )
                 }
@@ -139,7 +142,7 @@ fun MyProfileScreen(
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "mina@onulhonbap.app",
+                        text = email,
                         fontSize = 15.sp
                     )
                 }
