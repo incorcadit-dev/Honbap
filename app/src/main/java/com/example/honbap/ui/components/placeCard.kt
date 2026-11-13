@@ -2,6 +2,7 @@ package com.example.honbap.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,12 +40,14 @@ import com.example.honbap.ui.theme.HonbapRadius
 fun PlaceCard(
     modifier: Modifier = Modifier,
     name: String = "멘야 소라",
-    subtitle: String = "라멘 · 350m"
+    subtitle: String = "라멘 · 350m",
+    onClick: () -> Unit = {}
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(92.dp),
+            .height(92.dp)
+            .clickable(onClick = onClick),
         shape = HonbapShapes.xl,
         colors = CardDefaults.cardColors(containerColor = BgSurface),
     ) {

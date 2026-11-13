@@ -1,6 +1,7 @@
 package com.example.honbap.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.example.honbap.data.setOnboardingDone
@@ -11,12 +12,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.honbap.data.model.Place
 import com.example.honbap.ui.favorite.FavoriteScreen
 import com.example.honbap.ui.getStarted.GetStarted
 import com.example.honbap.ui.logInPage.LogInPage
 import com.example.honbap.ui.mainPage.MainPage
 import com.example.honbap.ui.myProfile.MyProfileScreen
 import com.example.honbap.ui.onBoarding.OnBoarding
+import com.example.honbap.ui.placeDetail.PlaceDetailScreen
+import com.google.gson.Gson
 
 @Composable
 fun AppNavHost(
@@ -91,8 +95,24 @@ fun AppNavHost(
             MainPage(
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
-                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },
+                onPlaceClick = { navController.navigate(Routes.detail(it))}
             )
+        }
+
+        composable(Routes.DETAIL) { entry ->
+            val json = entry.arguments?.getString("place").orEmpty()
+            val place = runCatching { Gson().fromJson(json, Place::class.java) }.getOrNull()
+
+            if (place == null) {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            } else {
+                PlaceDetailScreen(
+                    name = place.name,
+                    subtitle = "${place.roadAddress} · ${place.category.substringAfterLast(" > ")} · ${place.distance}m ",
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(Routes.FAVORITE) {

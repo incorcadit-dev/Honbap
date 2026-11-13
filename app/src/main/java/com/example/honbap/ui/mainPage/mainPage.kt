@@ -59,7 +59,8 @@ import com.example.honbap.ui.theme.HonbapTextStyles
 fun MainPage(
     onSearchClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
-    onMyPageClick: () -> Unit = {}
+    onMyPageClick: () -> Unit = {},
+    onPlaceClick: (Place) -> Unit = {}
 ) {
 
     var activeBtn by remember { mutableStateOf("거리순") }
@@ -196,7 +197,8 @@ fun MainPage(
                    shown.forEach {
                        PlaceCard(
                            name = it.name,
-                           subtitle = "${it.category.substringAfterLast(" > ")} · ${it.distance}m"
+                           subtitle = "${it.category.substringAfterLast(" > ")} · ${it.distance}m",
+                           onClick = { onPlaceClick(it) }
                        )
                    }
                }
