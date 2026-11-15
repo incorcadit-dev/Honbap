@@ -1,26 +1,42 @@
 package com.example.honbap.navigation
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.example.honbap.data.setOnboardingDone
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.ui.favorite.FavoriteScreen
 import com.example.honbap.ui.getStarted.GetStarted
 import com.example.honbap.ui.logInPage.LogInPage
 import com.example.honbap.ui.mainPage.MainPage
 import com.example.honbap.ui.myProfile.MyProfileScreen
 import com.example.honbap.ui.onBoarding.OnBoarding
+import com.example.honbap.ui.placeDetail.DetailUiState
 import com.example.honbap.ui.placeDetail.PlaceDetailScreen
+import com.example.honbap.ui.writeReview.WriteReviewScreen
+import com.example.honbap.util.Resource
+import com.google.firebase.firestore.FirebaseFirestore
 import com.google.gson.Gson
+import kotlinx.coroutines.tasks.await
 
 @Composable
 fun AppNavHost(
@@ -101,16 +117,74 @@ fun AppNavHost(
         }
 
         composable(Routes.DETAIL) { entry ->
-            val json = entry.arguments?.getString("place").orEmpty()
-            val place = runCatching { Gson().fromJson(json, Place::class.java) }.getOrNull()
+            val place = entry.placeArg()
 
             if (place == null) {
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
+                var uiState by remember(place.id) { mutableStateOf<DetailUiState>(DetailUiState.Loading) }
+
+                LaunchedEffect(place.id) {
+                    val repo = ReviewRepository()
+                    val stats = repo.getPlaceStats(place.id)
+                    val reviews = repo.getRecentReviews(place.id)
+                    uiState = if (stats is Resource.Success && reviews is Resource.Success) {
+                        DetailUiState.Loaded(stats.data, reviews.data)
+                    } else {
+                        DetailUiState.Error(
+                            (stats as? Resource.Error)?.message
+                                ?: (reviews as? Resource.Error)?.message
+                                ?: "데이터를 불러오지 못했어요."
+                        )
+                    }
+                }
                 PlaceDetailScreen(
                     name = place.name,
                     subtitle = "${place.roadAddress} · ${place.category.substringAfterLast(" > ")} · ${place.distance}m ",
-                    onBack = { navController.popBackStack() }
+                    uiState = uiState,
+                    onBack = { navController.popBackStack() },
+                    onWriteReviewClick = { navController.navigate(Routes.writeReview(place)) },
+                    onKakaoMapClick = {
+                        if (place.placeUrl.isNotBlank()) {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, place.placeUrl.toUri()))
+                            } catch (e: ActivityNotFoundException) {
+
+                            }
+                        }
+                    }
+                )
+            }
+        }
+
+        composable(Routes.WRITE_REVIEW) {entry ->
+            val place = entry.placeArg()
+
+            if (place == null) {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            } else {
+                var isSaving by remember { mutableStateOf(false) }
+
+                WriteReviewScreen(
+                    placeName = place.name,
+                    categoryAndDistance = "${place.category.substringAfterLast(" > ")} · ${place.distance}m",
+                    address = place.roadAddress.ifBlank { place.address },
+                    isSaving = isSaving,
+                    onBack = { navController.popBackStack() },
+                    onSubmit = { rating, tags, text ->
+                        if (!isSaving) {
+                            isSaving = true
+                            scope.launch {
+                                when (val result = ReviewRepository().saveReview(place.id, rating, tags, text)) {
+                                    is Resource.Success -> navController.popBackStack()
+                                    is Resource.Error -> {
+                                        isSaving = false
+                                        Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        }
+                    }
                 )
             }
         }
@@ -137,3 +211,8 @@ fun AppNavHost(
         }
     }
 }
+
+private fun NavBackStackEntry.placeArg(): Place? =
+    runCatching {
+        Gson().fromJson(arguments?.getString("place").orEmpty(), Place::class.java)
+    }.getOrNull()

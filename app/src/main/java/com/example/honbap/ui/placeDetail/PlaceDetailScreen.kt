@@ -3,6 +3,7 @@ package com.example.honbap.ui.placeDetail
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -32,8 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.honbap.R
+import com.example.honbap.data.model.FeatureTag
+import com.example.honbap.data.model.PlaceStats
+import com.example.honbap.data.model.Review
 import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.HonbapGray
 import com.example.honbap.ui.theme.HonbapRadius
@@ -44,11 +50,15 @@ import com.example.honbap.ui.theme.TextPrimiry
 import com.example.honbap.ui.theme.TextSecondary
 import com.example.honbap.ui.theme.TextTernary
 import com.example.honbap.ui.theme.Tint
+import com.example.honbap.util.timeAgo
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun PlaceDetailScreen(
     name: String,
     subtitle: String,
+    uiState: DetailUiState,
     onBack: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
     onWriteReviewClick: () -> Unit = {},
@@ -115,12 +125,42 @@ fun PlaceDetailScreen(
                         color = TextSecondary
                     )
                 }
-                Spacer(modifier = Modifier.height(22.dp))
-                RatingEmptyCard()
-                Spacer(modifier = Modifier.height(30.dp))
-                FeatureTagSection()
-                Spacer(modifier = Modifier.height(26.dp))
-                EmptyReviewSection()
+                    when (uiState) {
+                        is DetailUiState.Loading -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 80.dp)
+                            ) { CircularProgressIndicator() }
+                        }
+
+                        is DetailUiState.Error -> {
+                            Text(
+                                text = uiState.message,
+                                color = TextSecondary,
+                                modifier = Modifier.padding(top = 40.dp)
+                            )
+                        }
+
+                        is DetailUiState.Loaded -> {
+                            if (uiState.stats.reviewCount == 0){
+                                Spacer(modifier = Modifier.height(22.dp))
+                                RatingEmptyCard()
+                                Spacer(modifier = Modifier.height(30.dp))
+                                FeatureTagSection(litTags = emptySet())
+                                Spacer(modifier = Modifier.height(26.dp))
+                                EmptyReviewSection()
+                            } else {
+                                Spacer(modifier = Modifier.height(22.dp))
+                                RatingCard(average = uiState.stats.average(), reviewCount = uiState.stats.reviewCount)
+                                Spacer(modifier = Modifier.height(30.dp))
+                                FeatureTagSection(litTags = uiState.stats.topTags().toSet())
+                                Spacer(modifier = Modifier.height(30.dp))
+                                ReviewSection(reviews = uiState.reviews)
+                                Spacer(modifier = Modifier.height(24.dp))
+                            }
+                        }
+                    }
             }
         }
         Row(
@@ -131,7 +171,9 @@ fun PlaceDetailScreen(
         ) {
             Button(
                 onClick = onWriteReviewClick,
-                modifier = Modifier.weight(1f).height(60.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(60.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Mint,
@@ -146,7 +188,9 @@ fun PlaceDetailScreen(
             }
             Button(
                 onClick = onKakaoMapClick,
-                modifier = Modifier.weight(1f).height(60.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(60.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
@@ -165,7 +209,7 @@ fun PlaceDetailScreen(
 }
 
 @Composable
-private fun CircleIconButton(
+internal fun CircleIconButton(
     iconRes: Int,
     description: String,
     onClick: () -> Unit,
@@ -216,42 +260,35 @@ private fun RatingEmptyCard() {
 }
 
 @Composable
-private fun FeatureChip(
-    label: String,
-    iconRes: Int
+internal fun FeatureChip(
+    tag: FeatureTag,
+    lit: Boolean,
+    modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(50)
+    val contentColor = if (lit) TextPrimiry else TextTernary
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .height(34.dp)
-            .background(Tint,shape)
-            .border(1.dp, HonbapGray, shape)
+            .background(if (lit) Mint else Tint, shape)
+            .border(1.dp, if (lit) Mint else HonbapGray, shape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(id = iconRes),
+            painter = painterResource(id = tag.iconRes),
             contentDescription = null,
-            tint = TextTernary,
+            tint = contentColor,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(6.dp))
-        Text(text = label, style = HonbapTextStyles.caption, color = TextTernary)
+        Text(text = tag.label, style = HonbapTextStyles.caption, color = contentColor)
     }
 }
 
-private val featureTags = listOf(
-    R.drawable.ic_kiosk to "키오스크 주문",
-    R.drawable.ic_seat to "바 좌석",
-    R.drawable.ic_no_talk to "말 없이 주문",
-    R.drawable.ic_solo to "1인 메뉴",
-    R.drawable.ic_bolt to "빠른 제공",
-    R.drawable.ic_moon to "조용한 분위기",
-)
-
 @Composable
-private fun FeatureTagSection() {
+private fun FeatureTagSection(litTags: Set<FeatureTag>) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -259,7 +296,7 @@ private fun FeatureTagSection() {
     ) {
         Text(text = "혼밥 환경", style = HonbapTextStyles.bodyMBold)
         Text(
-            text = "아직 선택된 태그가 없어요",
+            text = if(litTags.isEmpty())"아직 선택된 태그가 없어요" else "리뷰어들이 선택한 태그",
             style = HonbapTextStyles.caption,
             color = TextSecondary
         )
@@ -269,8 +306,8 @@ private fun FeatureTagSection() {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        featureTags.forEach { (iconRes, label) ->
-            FeatureChip(label = label, iconRes = iconRes)
+        FeatureTag.entries.forEach { tag ->
+            FeatureChip(tag = tag, lit = tag in litTags)
         }
     }
 }
@@ -310,11 +347,108 @@ private fun EmptyReviewSection() {
     }
 }
 
+@Composable
+private fun RatingCard(average: Double, reviewCount: Int) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(90.dp)
+            .background(Mint, RoundedCornerShape(HonbapRadius.xl))
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = String.format(Locale.US, "%.1f", average), style = HonbapTextStyles.display)
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            StarRow(filled = average.roundToInt())
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = "리뷰 ${reviewCount}개 기준", style = HonbapTextStyles.caption)
+        }
+    }
+}
+
+@Composable
+private fun StarRow(
+    filled: Int,
+    size: Dp = 18.dp,
+    color: Color = TextPrimiry) {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        repeat(5) { index ->
+            Icon(
+                painter = painterResource(id = R.drawable.ic_star),
+                contentDescription = null,
+                tint = if (index < filled) TextPrimiry else TextPrimiry.copy(alpha = 0.25f),
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewCard(review: Review) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White, RoundedCornerShape(HonbapRadius.xl))
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier.size(40.dp).background(Mint, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = review.authorName.take(1), style = HonbapTextStyles.bodyMBold)
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = review.authorName, style = HonbapTextStyles.bodyMBold)
+                val ago = review.createdAt?.toDate()?.time?.let { timeAgo(it) } ?: "방금 전"
+                Text(
+                    text = "혼밥 방문 · $ago",
+                    style = HonbapTextStyles.caption,
+                    color = TextSecondary
+                )
+            }
+            StarRow(filled = review.rating, size = 14.dp, color = Mint)
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(text = review.text, style = HonbapTextStyles.bodyM)
+    }
+}
+
+@Composable
+private fun ReviewSection(reviews: List<Review>, onSeeAllClick: () -> Unit = {}) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = "혼밥러들의 리뷰", style = HonbapTextStyles.bodyMBold)
+        Text(
+            text = "전체보기",
+            style = HonbapTextStyles.captionBold,
+            modifier = Modifier.clickable(onClick = onSeeAllClick)
+        )
+    }
+    Spacer(modifier = Modifier.height(16.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        reviews.forEach { ReviewCard(it) }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun PlaceDetailScreenPreview() {
     PlaceDetailScreen(
         name = "돈카츠 하루",
-        subtitle = "서울 동작구 상도로 61길, 일식, 640m"
+        subtitle = "서울 동작구 상도로 61길, 일식, 640m",
+        uiState = DetailUiState.Loaded(
+            PlaceStats(
+                reviewCount = 126,
+                ratingSum = 605,
+                tagCounts = mapOf("kiosk" to 40, "bar_seat" to 31, "no_talk" to 22, "fast" to 3)
+            ),
+            emptyList()
+        )
     )
 }

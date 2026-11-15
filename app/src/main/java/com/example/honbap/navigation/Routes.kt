@@ -19,6 +19,11 @@ object Routes {
     fun detail(place: Place): String =
         "detail/" + Uri.encode(Gson().toJson(place))
 
+    const val WRITE_REVIEW = "write_review/{place}"
+
+    fun writeReview(place: Place): String =
+        "write_review/" + Uri.encode(Gson().toJson(place))
+
     @Deprecated("Use MAIN instead", ReplaceWith("MAIN"))
     const val NAV_BAR = "main"
 }
