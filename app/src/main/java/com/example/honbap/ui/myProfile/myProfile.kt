@@ -39,9 +39,7 @@ import com.example.honbap.ui.components.NavBar
 import com.example.honbap.ui.theme.HonbapGray
 import com.example.honbap.ui.theme.HonbapRadius
 import com.example.honbap.ui.theme.HonbapTextStyles
-import com.example.honbap.ui.theme.HonbapTheme
 import com.example.honbap.ui.theme.MintStrong
-import com.example.honbap.ui.theme.Shapes
 
 fun HandleLogout(onLogout: () -> Unit) {
     FirebaseAuth.getInstance().signOut()

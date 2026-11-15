@@ -2,7 +2,6 @@ package com.example.honbap.navigation
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,9 +38,7 @@ import com.example.honbap.ui.placeDetail.DetailUiState
 import com.example.honbap.ui.placeDetail.PlaceDetailScreen
 import com.example.honbap.ui.writeReview.WriteReviewScreen
 import com.example.honbap.util.Resource
-import com.google.firebase.firestore.FirebaseFirestore
 import com.google.gson.Gson
-import kotlinx.coroutines.tasks.await
 
 @Composable
 fun AppNavHost(
