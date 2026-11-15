@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.example.honbap.R
 import com.example.honbap.data.model.FeatureTag
+import com.example.honbap.data.model.Review
 import com.example.honbap.ui.placeDetail.CircleIconButton
 import com.example.honbap.ui.placeDetail.FeatureChip
 import com.example.honbap.ui.theme.BgColor
@@ -62,13 +63,16 @@ fun WriteReviewScreen (
     placeName: String,
     categoryAndDistance: String,
     address: String,
+    initial: Review? = null,
     onBack: () -> Unit = {},
     onSubmit: (rating: Int, tags: Set<FeatureTag>, text: String) -> Unit = { _, _, _ -> },
     isSaving: Boolean = false
 ) {
-    var rating by remember { mutableIntStateOf(0) }
-    var selectedTags by remember { mutableStateOf(setOf<FeatureTag>()) }
-    var text by remember { mutableStateOf("") }
+    var rating by remember { mutableIntStateOf(initial?.rating ?: 0) }
+    var selectedTags by remember {
+        mutableStateOf(initial?.tags.orEmpty().mapNotNull{ FeatureTag.fromKey(it) }.toSet())
+    }
+    var text by remember { mutableStateOf(initial?.text ?: "") }
 
     Column(
         modifier = Modifier

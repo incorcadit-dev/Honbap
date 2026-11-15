@@ -4,6 +4,9 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.example.honbap.data.setOnboardingDone
 import kotlinx.coroutines.launch
@@ -23,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.Review
 import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.ui.favorite.FavoriteScreen
 import com.example.honbap.ui.getStarted.GetStarted
@@ -112,7 +117,7 @@ fun AppNavHost(
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
                 onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },
-                onPlaceClick = { navController.navigate(Routes.detail(it))}
+                onPlaceClick = { navController.navigate(Routes.detail(it)) }
             )
         }
 
@@ -147,7 +152,12 @@ fun AppNavHost(
                     onKakaoMapClick = {
                         if (place.placeUrl.isNotBlank()) {
                             try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, place.placeUrl.toUri()))
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        place.placeUrl.toUri()
+                                    )
+                                )
                             } catch (e: ActivityNotFoundException) {
 
                             }
@@ -157,38 +167,60 @@ fun AppNavHost(
             }
         }
 
-        composable(Routes.WRITE_REVIEW) {entry ->
+        composable(Routes.WRITE_REVIEW) { entry ->
             val place = entry.placeArg()
 
             if (place == null) {
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
                 var isSaving by remember { mutableStateOf(false) }
+                var myReview by remember { mutableStateOf<Review?>(null) }
+                var ready by remember { mutableStateOf(false) }
 
-                WriteReviewScreen(
-                    placeName = place.name,
-                    categoryAndDistance = "${place.category.substringAfterLast(" > ")} · ${place.distance}m",
-                    address = place.roadAddress.ifBlank { place.address },
-                    isSaving = isSaving,
-                    onBack = { navController.popBackStack() },
-                    onSubmit = { rating, tags, text ->
-                        if (!isSaving) {
-                            isSaving = true
-                            scope.launch {
-                                when (val result = ReviewRepository().saveReview(place.id, rating, tags, text)) {
-                                    is Resource.Success -> navController.popBackStack()
-                                    is Resource.Error -> {
-                                        isSaving = false
-                                        Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
+                LaunchedEffect(place.id) {
+                    myReview = (ReviewRepository().getMyReview(place.id) as? Resource.Success)?.data
+                    ready = true
+                }
+
+                if (!ready) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    WriteReviewScreen(
+                        placeName = place.name,
+                        categoryAndDistance = "...",
+                        address = place.roadAddress.ifBlank { place.address },
+                        initial = myReview,
+                        isSaving = isSaving,
+                        onBack = { navController.popBackStack() },
+                        onSubmit = { rating, tags, text ->
+                            if (!isSaving) {
+                                isSaving = true
+                                scope.launch {
+                                    when (val result = ReviewRepository().saveReview(
+                                        place.id,
+                                        rating,
+                                        tags,
+                                        text
+                                    )) {
+                                        is Resource.Success -> navController.popBackStack()
+                                        is Resource.Error -> {
+                                            isSaving = false
+                                            Toast.makeText(
+                                                context,
+                                                result.message,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
-
         composable(Routes.FAVORITE) {
             FavoriteScreen(
                 onSearchClick = { navigateToTab(Routes.MAIN) },

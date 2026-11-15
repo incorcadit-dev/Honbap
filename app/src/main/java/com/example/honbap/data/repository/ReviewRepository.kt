@@ -11,6 +11,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
+import kotlin.text.get
 
 class ReviewRepository {
     private val db = FirebaseFirestore.getInstance()
@@ -86,6 +87,16 @@ class ReviewRepository {
                 null
             }.await()
             Unit
+        }
+    }
+    suspend fun getMyReview(placeId: String): Resource<Review?> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: return Resource.Error("로그인이 필요해요.")
+        return safeCall {
+            db.collection("places").document(placeId)
+                .collection("reviews").document(uid)
+                .get().await()
+                .toObject(Review::class.java)
         }
     }
 }
