@@ -1,13 +1,11 @@
 package com.example.honbap.ui.favorite
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,13 +15,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -31,21 +32,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.honbap.R
+import com.example.honbap.data.model.Place
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.PlaceCard
 import com.example.honbap.ui.components.HonbapLottie
 import com.example.honbap.ui.components.NavBar
+import com.example.honbap.ui.components.NetworkErrorView
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.ui.theme.MintSoft
 import com.example.honbap.ui.theme.TextSecondary
+import com.example.honbap.util.rememberIsOnline
+import com.example.honbap.ui.theme.TextPrimiry
+import com.example.honbap.ui.theme.HonbapShapes
 
 @Composable
 fun FavoriteScreen(
     onSearchClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
-    onMyPageClick: () -> Unit = {}
+    onMyPageClick: () -> Unit = {},
+    onPlaceClick: (Place) -> Unit = {},
+    places: List<Place> = samplePlaces
 ) {
+    // 다시 시도 버튼을 누르면 값이 바뀌어 연결 상태를 다시 확인함
+    var retryKey by remember { mutableIntStateOf(0) }
+    val online = rememberIsOnline(retryKey)
+
     Scaffold(
         bottomBar = {
             NavBar(
@@ -63,15 +75,29 @@ fun FavoriteScreen(
                 text = "저장한 장소",
                 style = HonbapTextStyles.headingM
             )
-            Text(
-                text = "또 가고 싶은 곳 4곳",
-                style = HonbapTextStyles.bodyM,
-                color = Color.Gray,
-                modifier = Modifier.padding(top = 12.dp)
-            )
+            if (online) {
+                Text(
+                    text = "또 가고 싶은 곳 ${places.size}곳",
+                    style = HonbapTextStyles.bodyM,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
 
 
-            if (false) {
+            if (!online) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    NetworkErrorView(
+                        onRetry = { retryKey++ },
+                        onBackToSearch = onSearchClick
+                    )
+                }
+            } else if (places.isEmpty()) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -107,13 +133,13 @@ fun FavoriteScreen(
                     Button(
                         onClick = onSearchClick,
                         colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                        shape = CircleShape,
+                        shape = HonbapShapes.full,
                         modifier = Modifier.height(60.dp).width(320.dp)
                     ) {
                         Text(
                             text = "음식점 찾아보기",
                             style = HonbapTextStyles.button,
-                            color = Color.Black
+                            color = TextPrimiry
                         )
                     }
                 }
@@ -129,8 +155,11 @@ fun FavoriteScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(bottom = 80.dp)
                     ) {
-                        items(30) {
-                            PlaceCard()
+                        items(places, key = { it.id }) {
+                            PlaceCard(
+                                place = it,
+                                onClick = { onPlaceClick(it) }
+                            )
                         }
                     }
 
@@ -153,6 +182,14 @@ fun FavoriteScreen(
         }
     }
 }
+
+// 저장 기능이 생기기 전까지 쓰는 임시 데이터
+private val samplePlaces = listOf(
+    Place("sample-1", "멘야 소라", "음식점 > 일식 > 라멘", "", "", "서울 동작구 상도로 369", 37.4963, 126.9572, "", "350"),
+    Place("sample-2", "숭실 김밥", "음식점 > 분식 > 김밥", "", "", "서울 동작구 상도로 361", 37.4968, 126.9560, "", "420"),
+    Place("sample-3", "상도 비빔밥", "음식점 > 한식", "", "", "서울 동작구 상도로 355", 37.4972, 126.9551, "", "610"),
+    Place("sample-4", "카페 혼밥", "음식점 > 카페", "", "", "서울 동작구 사당로 50", 37.4957, 126.9585, "", "780")
+)
 
 @Preview
 @Composable

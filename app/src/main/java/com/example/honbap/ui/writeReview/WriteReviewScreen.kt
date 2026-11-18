@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,12 +47,13 @@ import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.BorderDots
 import com.example.honbap.ui.theme.Cream
 import com.example.honbap.ui.theme.HonbapGray
-import com.example.honbap.ui.theme.HonbapRadius
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.ui.theme.TextPrimiry
 import com.example.honbap.ui.theme.TextSecondary
 import com.example.honbap.ui.theme.TextTernary
+import com.example.honbap.ui.theme.BgSurface
+import com.example.honbap.ui.theme.HonbapShapes
 
 @Composable
 fun WriteReviewScreen (
@@ -140,7 +140,7 @@ fun WriteReviewScreen (
                         tag = tag,
                         lit = selected,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(HonbapShapes.full)
                             .clickable {
                                 selectedTags = if (selected) selectedTags - tag else selectedTags + tag
                             }
@@ -157,14 +157,14 @@ fun WriteReviewScreen (
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(112.dp),
-                    shape = RoundedCornerShape(HonbapRadius.xl),
+                    shape = HonbapShapes.xl,
                     textStyle = HonbapTextStyles.bodyM,
                     placeholder =  {
                         Text(text = "혼밥하기 어땠는지 한 줄로 남겨주세요", style = HonbapTextStyles.bodyM, color = TextTernary)
                     },
                     colors = colors(
-                        focusedContainerColor =  Color.White,
-                        unfocusedContainerColor = Color.White,
+                        focusedContainerColor =  BgSurface,
+                        unfocusedContainerColor = BgSurface,
                         focusedBorderColor = Mint,
                         unfocusedBorderColor = HonbapGray,
                         focusedTextColor = TextPrimiry,
@@ -212,7 +212,7 @@ private fun PlaceSummaryRow(name: String, categoryAndDistance: String, address: 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(HonbapRadius.xl))
+            .background(BgSurface, HonbapShapes.xl)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

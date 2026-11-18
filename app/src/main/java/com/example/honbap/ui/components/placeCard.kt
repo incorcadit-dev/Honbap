@@ -1,5 +1,10 @@
 package com.example.honbap.ui.components
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,22 +25,41 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.honbap.ui.theme.Cream
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.R
+import com.example.honbap.data.model.Place
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
-import com.example.honbap.ui.theme.HonbapRadius
+import com.example.honbap.ui.theme.Sceleton
+import com.example.honbap.ui.theme.SceletonSubtle
+import com.example.honbap.ui.theme.TextPrimiry
+import com.example.honbap.ui.theme.TextSecondary
+
+/** 검색, 저장한 장소 화면에서 공통으로 쓰는 음식점 카드 */
+@Composable
+fun PlaceCard(
+    place: Place,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PlaceCard(
+        modifier = modifier,
+        name = place.name,
+        subtitle = "${place.category.substringAfterLast(" > ")} · ${place.distance}m",
+        onClick = onClick
+    )
+}
 
 @Composable
 fun PlaceCard(
@@ -77,15 +101,15 @@ fun PlaceCard(
             ) {
                 Text(
                     text = name,
-                    fontSize = 17.sp,
+                    style = HonbapTextStyles.bodyL,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black,
+                    color = TextPrimiry,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
-                    color = Color.Gray,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -99,7 +123,7 @@ fun PlaceCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.height(32.dp).width(65.dp)
-                    .background(color = MintStrong, shape = RoundedCornerShape(HonbapRadius.xl))
+                    .background(color = MintStrong, shape = HonbapShapes.xl)
             ){
 
                 Icon(
@@ -120,6 +144,72 @@ fun PlaceCard(
 
 
     }
+}
+
+/** 음식점 목록을 불러오는 동안 보여주는 PlaceCard 모양의 스켈레톤 */
+@Composable
+fun PlaceCardSkeleton(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val pulse by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.5f,
+        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+        label = "skeletonAlpha"
+    )
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(92.dp),
+        shape = HonbapShapes.xl,
+        colors = CardDefaults.cardColors(containerColor = BgSurface),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp)
+                .alpha(pulse),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(68.dp)
+                    .background(Sceleton, RoundedCornerShape(18.dp))
+            )
+            Column(
+                modifier = Modifier.padding(start = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 150.dp, height = 16.dp)
+                        .background(Sceleton, HonbapShapes.full)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(width = 110.dp, height = 12.dp)
+                        .background(SceletonSubtle, HonbapShapes.full)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(width = 190.dp, height = 12.dp)
+                        .background(SceletonSubtle, HonbapShapes.full)
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Box(
+                modifier = Modifier
+                    .size(width = 48.dp, height = 28.dp)
+                    .background(Sceleton, HonbapShapes.full)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFAF9F6)
+@Composable
+private fun PlaceCardSkeletonPreview() {
+    PlaceCardSkeleton(modifier = Modifier.padding(16.dp))
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFF0000)

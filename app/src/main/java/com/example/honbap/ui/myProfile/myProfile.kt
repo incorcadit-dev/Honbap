@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -28,18 +27,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.honbap.R
 import com.google.firebase.auth.FirebaseAuth
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.NavBar
 import com.example.honbap.ui.theme.HonbapGray
-import com.example.honbap.ui.theme.HonbapRadius
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
+import com.example.honbap.ui.theme.BgSurface
+import com.example.honbap.ui.theme.HonbapShapes
+import com.example.honbap.ui.theme.TextPrimiry
+import com.example.honbap.ui.theme.TextSecondary
 
 fun HandleLogout(onLogout: () -> Unit) {
     FirebaseAuth.getInstance().signOut()
@@ -99,28 +99,27 @@ fun MyProfileScreen(
             Spacer(modifier = Modifier.height(9.dp))
             Text(
                 text = email ?: "mina@onulhonbap.app",
-                color = Color.Gray
+                color = TextSecondary
             )
             Spacer(modifier = Modifier.height(37.dp))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(color = Color.White, shape = RoundedCornerShape(20.dp))
+                    .background(color = BgSurface, shape = HonbapShapes.xl)
                     .padding(18.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = "이름",
-                        color = Color.Gray,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 15.sp
+                        color = TextSecondary,
+                        style = HonbapTextStyles.bodyM
                     )
                     Text(
                         text = name ?: "홍길동",
-                        fontSize = 15.sp
+                        style = HonbapTextStyles.bodyM
                     )
                 }
 
@@ -134,18 +133,17 @@ fun MyProfileScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = "이메일",
-                        color = Color.Gray,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 15.sp
+                        color = TextSecondary,
+                        style = HonbapTextStyles.bodyM
                     )
                     Text(
                         text =  email ?: "mina@onulhonbap.app",
-                        fontSize = 15.sp
+                        style = HonbapTextStyles.bodyM
                     )
                 }
             }
@@ -159,10 +157,10 @@ fun MyProfileScreen(
                 Button(
                     onClick = onFavoriteClick,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Black
+                        containerColor = BgSurface,
+                        contentColor = TextPrimiry
                     ),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = HonbapShapes.lg,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -173,7 +171,7 @@ fun MyProfileScreen(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(color = MintStrong, shape = RoundedCornerShape(HonbapRadius.md)),
+                                .background(color = MintStrong, shape = HonbapShapes.md),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -186,9 +184,8 @@ fun MyProfileScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = "저장한 장소",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Normal,
-                            color = Color.Black
+                            style = HonbapTextStyles.bodyL,
+                            color = TextPrimiry
                         )
                         Spacer(modifier = Modifier.weight(1f))
                         Icon(
@@ -202,10 +199,10 @@ fun MyProfileScreen(
                 Button(
                     onClick = { HandleLogout(onLogout) },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Black
+                        containerColor = BgSurface,
+                        contentColor = TextPrimiry
                     ),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = HonbapShapes.lg,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -216,7 +213,7 @@ fun MyProfileScreen(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(color = MintStrong, shape = RoundedCornerShape(HonbapRadius.md)),
+                                .background(color = MintStrong, shape = HonbapShapes.md),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -229,9 +226,8 @@ fun MyProfileScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = "로그아웃",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Normal,
-                            color = Color.Black
+                            style = HonbapTextStyles.bodyL,
+                            color = TextPrimiry
                         )
                         Spacer(modifier = Modifier.weight(1f))
                         Icon(
@@ -247,7 +243,7 @@ fun MyProfileScreen(
 
             Text(
                 text = "오늘혼밥 v1.0",
-                color = Color.Gray
+                color = TextSecondary
             )
         }
     }
