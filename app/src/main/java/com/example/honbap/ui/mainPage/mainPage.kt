@@ -19,7 +19,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.example.honbap.data.model.Place
@@ -45,6 +44,7 @@ import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.NavBar
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.components.PlaceCard
+import com.example.honbap.ui.components.PlaceCardSkeleton
 import com.example.honbap.ui.theme.HonbapGray
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.R
@@ -185,8 +185,11 @@ fun MainPage(
 
             Spacer(modifier = Modifier.height(19.dp))
            if (loading) {
-               Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
-                   CircularProgressIndicator()
+               Column(
+                   modifier = Modifier.padding(top = 41.dp),
+                   verticalArrangement = Arrangement.spacedBy(10.dp)
+               ) {
+                   repeat(6) { PlaceCardSkeleton() }
                }
            } else if (networkError) {
                NetworkErrorView(
