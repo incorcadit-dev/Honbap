@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -50,6 +49,8 @@ import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.ui.theme.TextSecondary
 import com.example.honbap.ui.theme.TextTernary
+import com.example.honbap.ui.theme.TextPrimiry
+import com.example.honbap.ui.theme.HonbapRadius
 
 
 // onResult: 성공이면 null, 실패면 사용자에게 보여줄 메시지
@@ -130,7 +131,7 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .clip(RoundedCornerShape(topStart = HonbapRadius.xxl, topEnd = HonbapRadius.xxl))
                 .background(color = BgSurface)
                 .padding(24.dp)
         ) {
@@ -154,12 +155,12 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                             Text(
                                 text = "로그인",
                                 style = HonbapTextStyles.button,
-                                color = if (logInState.value) Color.Black else TextSecondary,
+                                color = if (logInState.value) TextPrimiry else TextSecondary,
                             )
                         }
                         HorizontalDivider(
                             thickness = if (logInState.value) 3.dp else 1.dp,
-                            color = if (logInState.value) Mint else Color(0xFFE5E5E5)
+                            color = if (logInState.value) Mint else BorderDef
                         )
                     }
 
@@ -179,12 +180,12 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                             Text(
                                 text = "회원가입",
                                 style = HonbapTextStyles.button,
-                                color = if (registerState.value) Color.Black else TextSecondary,
+                                color = if (registerState.value) TextPrimiry else TextSecondary,
                             )
                         }
                         HorizontalDivider(
                             thickness = if (registerState.value) 3.dp else 1.dp,
-                            color = if (registerState.value) Mint else Color(0xFFE5E5E5)
+                            color = if (registerState.value) Mint else BorderDef
                         )
                     }
                 }
@@ -332,7 +333,7 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                 ) {
                     Text(
                         text = if (registerState.value) "계정 만들기" else "로그인",
-                        color = Color.Black,
+                        color = TextPrimiry,
                         style = HonbapTextStyles.button
                     )
                 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -28,6 +27,7 @@ import com.example.honbap.data.repository.PlaceRepository
 import com.example.honbap.util.Resource
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,8 +49,12 @@ import com.example.honbap.ui.theme.HonbapGray
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.R
 import com.example.honbap.ui.components.HonbapLottie
+import com.example.honbap.ui.components.NetworkErrorView
 import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.HonbapTextStyles
+import java.io.IOException
+import com.example.honbap.ui.theme.HonbapShapes
+import com.example.honbap.ui.theme.TextSecondary
 
 @Composable
 fun MainPage(
@@ -66,16 +70,23 @@ fun MainPage(
     var places by remember { mutableStateOf<List<Place>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var networkError by remember { mutableStateOf(false) }
+    // 다시 시도 버튼을 누르면 값이 바뀌어 검색을 다시 실행함
+    var retryKey by remember { mutableIntStateOf(0) }
 
     // 입력이 멈춘 뒤 0.4초 후 호출, 빈 입력이면 주변 음식점 (이전 호출은 자동 취소됨)
-    LaunchedEffect(textState) {
+    LaunchedEffect(textState, retryKey) {
         loading = true
         if (textState.isNotBlank()) delay(400)
         val result = if (textState.isBlank()) repository.getNearbyPlaces()
         else repository.searchPlaces(textState.trim())
         when (result) {
-            is Resource.Success -> { places = result.data; error = null }
-            is Resource.Error -> { places = emptyList(); error = result.message }
+            is Resource.Success -> { places = result.data; error = null; networkError = false }
+            is Resource.Error -> {
+                places = emptyList()
+                error = result.message
+                networkError = result.throwable is IOException
+            }
         }
         loading = false
     }
@@ -111,14 +122,14 @@ fun MainPage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .dropShadow(
-                            shape = RoundedCornerShape(30.dp),
+                            shape = HonbapShapes.full,
                             shadow = Shadow(
                                 color = Color.Black.copy(alpha = 0.08f),
                                 radius = 12.dp,
                                 offset = DpOffset(0.dp, 4.dp)
                             )
                         ),
-                    shape = RoundedCornerShape(30.dp),
+                    shape = HonbapShapes.full,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = BgSurface,
                         unfocusedContainerColor = BgSurface,
@@ -144,9 +155,9 @@ fun MainPage(
                 FilledTonalButton(
                     onClick = { activeBtn = "거리순" },
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (activeBtn == "거리순") Mint else Color.White,
+                        containerColor = if (activeBtn == "거리순") Mint else BgSurface,
                     ),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = HonbapShapes.full,
                     border = if (activeBtn != "거리순") BorderStroke(1.dp, HonbapGray) else null
                 ) {
                     Text(
@@ -158,9 +169,9 @@ fun MainPage(
                 FilledTonalButton(
                     onClick = { activeBtn = "학교 기준 1km" },
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (activeBtn == "학교 기준 1km") Mint else Color.White
+                        containerColor = if (activeBtn == "학교 기준 1km") Mint else BgSurface
                     ),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = HonbapShapes.full,
                     border = BorderStroke(1.dp, HonbapGray)
                 ) {
                     Text(
@@ -177,6 +188,11 @@ fun MainPage(
                Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
                    CircularProgressIndicator()
                }
+           } else if (networkError) {
+               NetworkErrorView(
+                   onRetry = { retryKey++ },
+                   onBackToSearch = { textState = ""; retryKey++ }
+               )
            } else if (shown.isNotEmpty()) {
                Row {
                    Text(
@@ -193,8 +209,7 @@ fun MainPage(
                ) {
                    shown.forEach {
                        PlaceCard(
-                           name = it.name,
-                           subtitle = "${it.category.substringAfterLast(" > ")} · ${it.distance}m",
+                           place = it,
                            onClick = { onPlaceClick(it) }
                        )
                    }
@@ -221,7 +236,7 @@ fun MainPage(
                    Text(
                        text = error ?: "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
                        style = HonbapTextStyles.bodyM,
-                       color = Color.Gray,
+                       color = TextSecondary,
                        textAlign = TextAlign.Center
                    )
 

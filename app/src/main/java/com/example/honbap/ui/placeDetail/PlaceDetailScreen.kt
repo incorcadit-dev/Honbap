@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,7 +41,6 @@ import com.example.honbap.data.model.PlaceStats
 import com.example.honbap.data.model.Review
 import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.HonbapGray
-import com.example.honbap.ui.theme.HonbapRadius
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.Mint
 import com.example.honbap.ui.theme.MintSoft
@@ -53,6 +51,9 @@ import com.example.honbap.ui.theme.Tint
 import com.example.honbap.util.timeAgo
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.example.honbap.ui.theme.BgSurface
+import com.example.honbap.ui.theme.BorderDots
+import com.example.honbap.ui.theme.HonbapShapes
 
 @Composable
 fun PlaceDetailScreen(
@@ -193,7 +194,7 @@ fun PlaceDetailScreen(
                     .height(60.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
+                    containerColor = BgSurface,
                     contentColor = TextPrimiry
                 )
             ) {
@@ -219,7 +220,7 @@ internal fun CircleIconButton(
         onClick = onClick,
         modifier = modifier
             .size(44.dp)
-            .background(Color.White, CircleShape),
+            .background(BgSurface, CircleShape),
         colors = IconButtonDefaults.iconButtonColors(Color.Transparent)
     ) {
         Icon(
@@ -233,13 +234,13 @@ internal fun CircleIconButton(
 
 @Composable
 private fun RatingEmptyCard() {
-    val shape = RoundedCornerShape(HonbapRadius.xl)
+    val shape = HonbapShapes.xl
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(78.dp)
-            .background(Color.White, shape)
+            .background(BgSurface, shape)
             .border(1.dp, HonbapGray, shape)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -247,7 +248,7 @@ private fun RatingEmptyCard() {
         Icon(
             painter = painterResource(id = R.drawable.ic_star),
             contentDescription = null,
-            tint = Color(0xFFD8D6CF),
+            tint = BorderDots,
             modifier = Modifier.size(32.dp)
         )
         Spacer(modifier = Modifier.width(14.dp))
@@ -265,7 +266,7 @@ internal fun FeatureChip(
     lit: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = HonbapShapes.full
     val contentColor = if (lit) TextPrimiry else TextTernary
 
     Row(
@@ -353,7 +354,7 @@ private fun RatingCard(average: Double, reviewCount: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .height(90.dp)
-            .background(Mint, RoundedCornerShape(HonbapRadius.xl))
+            .background(Mint, HonbapShapes.xl)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -389,7 +390,7 @@ private fun ReviewCard(review: Review) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(HonbapRadius.xl))
+            .background(BgSurface, HonbapShapes.xl)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

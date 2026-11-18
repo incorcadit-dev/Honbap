@@ -30,6 +30,8 @@ import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
 import com.example.honbap.ui.theme.TextSecondary
+import com.example.honbap.ui.theme.BgSurface
+import com.example.honbap.ui.theme.TextPrimiry
 
 @Composable
 fun NavBar(
@@ -41,7 +43,7 @@ fun NavBar(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = Color.White,
+        color = BgSurface,
         shape = RoundedCornerShape(topStart = HonbapRadius.xxl, topEnd = HonbapRadius.xxl),
         shadowElevation = 8.dp
     ) {
@@ -63,7 +65,7 @@ fun NavBar(
                 shape = HonbapShapes.lg,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isSearchActive) MintStrong else Color.Transparent,
-                    contentColor = if (isSearchActive) Color.Black else TextSecondary
+                    contentColor = if (isSearchActive) TextPrimiry else TextSecondary
                 ),
                 contentPadding = PaddingValues(0.dp)
             ) {
@@ -93,7 +95,7 @@ fun NavBar(
                 shape = HonbapShapes.lg,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isBookmarkActive) MintStrong else Color.Transparent,
-                    contentColor = if (isBookmarkActive) Color.Black else TextSecondary
+                    contentColor = if (isBookmarkActive) TextPrimiry else TextSecondary
                 ),
                 contentPadding = PaddingValues(0.dp)
             ) {
@@ -123,7 +125,7 @@ fun NavBar(
                 shape = HonbapShapes.lg,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isUserActive) MintStrong else Color.Transparent,
-                    contentColor = if (isUserActive) Color.Black else TextSecondary
+                    contentColor = if (isUserActive) TextPrimiry else TextSecondary
                 ),
                 contentPadding = PaddingValues(0.dp)
             ) {

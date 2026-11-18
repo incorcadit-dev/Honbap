@@ -22,19 +22,34 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.honbap.ui.theme.Cream
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.R
+import com.example.honbap.data.model.Place
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
-import com.example.honbap.ui.theme.HonbapRadius
+import com.example.honbap.ui.theme.TextPrimiry
+import com.example.honbap.ui.theme.TextSecondary
+
+/** 검색, 저장한 장소 화면에서 공통으로 쓰는 음식점 카드 */
+@Composable
+fun PlaceCard(
+    place: Place,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PlaceCard(
+        modifier = modifier,
+        name = place.name,
+        subtitle = "${place.category.substringAfterLast(" > ")} · ${place.distance}m",
+        onClick = onClick
+    )
+}
 
 @Composable
 fun PlaceCard(
@@ -74,13 +89,13 @@ fun PlaceCard(
             ) {
                 Text(
                     text = name,
-                    fontSize = 17.sp,
+                    style = HonbapTextStyles.bodyL,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black,
+                    color = TextPrimiry,
                 )
                 Text(
                     text = subtitle,
-                    color = Color.Gray
+                    color = TextSecondary
                 )
                 Text(
                     text = "키오스크 · 바 좌석"
@@ -91,7 +106,7 @@ fun PlaceCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.height(32.dp).width(65.dp)
-                    .background(color = MintStrong, shape = RoundedCornerShape(HonbapRadius.xl))
+                    .background(color = MintStrong, shape = HonbapShapes.xl)
             ){
 
                 Icon(

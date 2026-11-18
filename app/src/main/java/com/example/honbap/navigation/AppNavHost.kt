@@ -222,7 +222,8 @@ fun AppNavHost(
             FavoriteScreen(
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
-                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) }
+                onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },
+                onPlaceClick = { navController.navigate(Routes.detail(it)) }
             )
         }
 
