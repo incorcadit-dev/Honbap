@@ -71,12 +71,19 @@ fun MainPage(
     LaunchedEffect(textState) {
         loading = true
         if (textState.isNotBlank()) delay(400)
-        val result = if (textState.isBlank()) repository.getNearbyPlaces()
-        else repository.searchPlaces(textState.trim())
-        when (result) {
-            is Resource.Success -> { places = result.data; error = null }
-            is Resource.Error -> { places = emptyList(); error = result.message }
+        val all = mutableListOf<Place>()
+        for (page in 1..3) {
+            val result = if (textState.isBlank()) repository.getNearbyPlaces(page)
+            else repository.searchPlaces(textState.trim(), page)
+            when (result) {
+                is Resource.Success -> {
+                    all.addAll(result.data)
+                    if (result.data.size < 15) break
+                }
+                is Resource.Error -> { error = result.message; break }
+            }
         }
+        places=all
         loading = false
     }
     // 1km 필터는 클라이언트에서 거리(m)로 거름
@@ -99,11 +106,11 @@ fun MainPage(
                 .padding(paddingValues)
                 .padding(horizontal = 24.dp, vertical = 16.dp),
 
-        ) {
+            ) {
             Box(
                 contentAlignment = Alignment.CenterStart,
 
-            ){
+                ){
                 TextField(
                     value = textState,
                     onValueChange = { textState = it },
@@ -173,99 +180,99 @@ fun MainPage(
 
 
             Spacer(modifier = Modifier.height(19.dp))
-           if (loading) {
-               Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
-                   CircularProgressIndicator()
-               }
-           } else if (shown.isNotEmpty()) {
-               Row {
-                   Text(
-                       text = "음식점 ${shown.size}곳",
+            if (loading) {
+                Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (shown.isNotEmpty()) {
+                Row {
+                    Text(
+                        text = "음식점 ${shown.size}곳",
 
-                   )
-               }
+                        )
+                }
 
 
-               //Cards Container
-               Column(
-                   modifier = Modifier.padding(top = 19.dp).verticalScroll(rememberScrollState()),
-                   verticalArrangement = Arrangement.spacedBy(10.dp)
-               ) {
-                   shown.forEach {
-                       PlaceCard(
-                           name = it.name,
-                           subtitle = "${it.category.substringAfterLast(" > ")} · ${it.distance}m",
-                           onClick = { onPlaceClick(it) }
-                       )
-                   }
-               }
+                //Cards Container
+                Column(
+                    modifier = Modifier.padding(top = 19.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    shown.forEach {
+                        PlaceCard(
+                            name = it.name,
+                            subtitle = "${it.category.substringAfterLast(" > ")} · ${it.distance}m",
+                            onClick = { onPlaceClick(it) }
+                        )
+                    }
+                }
 
-           }else{
-               Column(
-                   modifier = Modifier.fillMaxWidth().padding(top = 26.dp),
-                   horizontalAlignment = Alignment.CenterHorizontally,
-               ) {
-                   HonbapLottie(
-                       res = R.raw.screen_14
-                   )
+            }else{
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 26.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    HonbapLottie(
+                        res = R.raw.screen_14
+                    )
 
-                   Spacer(modifier = Modifier.height(29.dp))
+                    Spacer(modifier = Modifier.height(29.dp))
 
-                   Text(
-                       text = if (error != null) "불러오지 못했어요" else "검색 결과가 없어요",
-                       style = HonbapTextStyles.headingM
-                   )
+                    Text(
+                        text = if (error != null) "불러오지 못했어요" else "검색 결과가 없어요",
+                        style = HonbapTextStyles.headingM
+                    )
 
-                   Spacer(modifier = Modifier.height(15.dp))
+                    Spacer(modifier = Modifier.height(15.dp))
 
-                   Text(
-                       text = error ?: "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
-                       style = HonbapTextStyles.bodyM,
-                       color = Color.Gray,
-                       textAlign = TextAlign.Center
-                   )
+                    Text(
+                        text = error ?: "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
+                        style = HonbapTextStyles.bodyM,
+                        color = Color.Gray,
+                        textAlign = TextAlign.Center
+                    )
 
-                   Row(
-                       modifier = Modifier.padding(top = 24.dp),
-                       horizontalArrangement = Arrangement.spacedBy(16.dp)
-                   ) {
-                       FilledTonalButton(
-                           onClick = {textState = "한식"},
-                           colors = ButtonDefaults.filledTonalButtonColors(
-                               containerColor = BgColor
-                           ),
-                           border = BorderStroke(1.dp, HonbapGray)
-                       ) {
-                           Text(
-                               text = "한식"
-                           )
-                       }
-                       FilledTonalButton(
-                           onClick = { textState = "카페"},
-                           colors = ButtonDefaults.filledTonalButtonColors(
-                               containerColor = BgColor
-                           ),
-                           border = BorderStroke(1.dp, HonbapGray)
-                       ) {
-                           Text(
-                               text = "카페"
-                           )
-                       }
-                       FilledTonalButton(
-                           onClick = {textState = "라멘"},
-                           colors = ButtonDefaults.filledTonalButtonColors(
-                               containerColor = BgColor
-                           ),
-                           border = BorderStroke(1.dp, HonbapGray)
-                       ) {
-                           Text(
-                               text = "라멘"
-                           )
-                       }
-                   }
-               }
+                    Row(
+                        modifier = Modifier.padding(top = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = {textState = "한식"},
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = BgColor
+                            ),
+                            border = BorderStroke(1.dp, HonbapGray)
+                        ) {
+                            Text(
+                                text = "한식"
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = { textState = "카페"},
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = BgColor
+                            ),
+                            border = BorderStroke(1.dp, HonbapGray)
+                        ) {
+                            Text(
+                                text = "카페"
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = {textState = "라멘"},
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = BgColor
+                            ),
+                            border = BorderStroke(1.dp, HonbapGray)
+                        ) {
+                            Text(
+                                text = "라멘"
+                            )
+                        }
+                    }
+                }
 
-           }
+            }
 
         }
 
