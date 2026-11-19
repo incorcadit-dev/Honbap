@@ -11,7 +11,7 @@ object Routes {
     const val REGISTER = "register"
 
     const val MAIN = "main"
-    const val FAVORITE = "com/example/honbap/ui/favorite"
+    const val FAVORITE = "favorite"
     const val MY_PROFILE = "my_profile"
 
     const val DETAIL = "detail/{place}"

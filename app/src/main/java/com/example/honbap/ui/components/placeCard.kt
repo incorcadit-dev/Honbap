@@ -39,6 +39,7 @@ import com.example.honbap.ui.theme.Cream
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.R
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.shortCategory
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
@@ -57,7 +58,7 @@ fun PlaceCard(
     PlaceCard(
         modifier = modifier,
         name = place.name,
-        subtitle = "${place.category.substringAfterLast(" > ")} · ${place.distance}m",
+        subtitle = "${place.shortCategory()} · ${place.distance}m",
         onClick = onClick
     )
 }
@@ -129,7 +130,7 @@ fun PlaceCard(
 
                 Icon(
                     painter = painterResource(R.drawable.ic_star),
-                    contentDescription = "none",
+                    contentDescription = null,
                     modifier = Modifier.size(16.dp)
                     )
 

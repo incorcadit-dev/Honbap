@@ -1,6 +1,5 @@
 package com.example.honbap.ui.writeReview
 
-import android.R.attr.rating
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

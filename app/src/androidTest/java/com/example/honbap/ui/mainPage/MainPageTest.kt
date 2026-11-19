@@ -2,10 +2,12 @@ package com.example.honbap.ui.mainPage
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.honbap.ui.components.PLACE_CARD_SKELETON_TAG
 import org.junit.Assert.assertEquals
@@ -45,5 +47,17 @@ class MainPageTest {
 
         assertEquals(1, favorite)
         assertEquals(1, myPage)
+    }
+
+    @Test
+    fun 화면이_다시_만들어져도_검색어가_유지된다() {
+        // 상세 화면에서 돌아오거나 화면을 돌렸을 때와 같은 상황
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { MainPage() }
+
+        composeRule.onNodeWithText("음식점 검색").performTextInput("라멘")
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("라멘").assertIsDisplayed()
     }
 }
