@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -146,6 +147,8 @@ fun PlaceCard(
     }
 }
 
+const val PLACE_CARD_SKELETON_TAG = "PlaceCardSkeleton"
+
 /** 음식점 목록을 불러오는 동안 보여주는 PlaceCard 모양의 스켈레톤 */
 @Composable
 fun PlaceCardSkeleton(modifier: Modifier = Modifier) {
@@ -160,7 +163,8 @@ fun PlaceCardSkeleton(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(92.dp),
+            .height(92.dp)
+            .testTag(PLACE_CARD_SKELETON_TAG),
         shape = HonbapShapes.xl,
         colors = CardDefaults.cardColors(containerColor = BgSurface),
     ) {
