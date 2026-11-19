@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,9 @@ import com.example.honbap.data.model.Place
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.PlaceCard
 import com.example.honbap.ui.components.HonbapLottie
+import com.example.honbap.ui.components.MoreButton
 import com.example.honbap.ui.components.NavBar
+import com.example.honbap.ui.components.PLACE_PAGE_SIZE
 import com.example.honbap.ui.components.NetworkErrorView
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.Mint
@@ -56,6 +59,7 @@ fun FavoriteScreen(
 ) {
     // 다시 시도 버튼을 누르면 값이 바뀌어 연결 상태를 다시 확인함
     var retryKey by remember { mutableIntStateOf(0) }
+    var visibleCount by rememberSaveable { mutableIntStateOf(PLACE_PAGE_SIZE) }
     val online = rememberIsOnline(retryKey)
 
     Scaffold(
@@ -155,11 +159,16 @@ fun FavoriteScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(bottom = 80.dp)
                     ) {
-                        items(places, key = { it.id }) {
+                        items(places.take(visibleCount), key = { it.id }) {
                             PlaceCard(
                                 place = it,
                                 onClick = { onPlaceClick(it) }
                             )
+                        }
+                        if (places.size > visibleCount) {
+                            item {
+                                MoreButton(onClick = { visibleCount += PLACE_PAGE_SIZE })
+                            }
                         }
                     }
 

@@ -43,7 +43,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.example.honbap.navigation.Routes
+import com.example.honbap.ui.components.MoreButton
 import com.example.honbap.ui.components.NavBar
+import com.example.honbap.ui.components.PLACE_PAGE_SIZE
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.components.PlaceCard
 import com.example.honbap.ui.components.PlaceCardSkeleton
@@ -112,6 +114,8 @@ fun MainPage(
     // 1km 필터는 클라이언트에서 거리(m)로 거름
     val shown = if (activeBtn == "학교 기준 1km")
         places.filter { (it.distance.toIntOrNull() ?: Int.MAX_VALUE) <= 1000 } else places
+    // 검색어나 필터가 바뀌면 다시 첫 15곳만 보여줌
+    var visibleCount by rememberSaveable(textState, activeBtn) { mutableIntStateOf(PLACE_PAGE_SIZE) }
 
     Scaffold(
         bottomBar = {
@@ -229,11 +233,14 @@ fun MainPage(
                     modifier = Modifier.padding(top = 19.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    shown.forEach {
+                    shown.take(visibleCount).forEach {
                         PlaceCard(
                             place = it,
                             onClick = { onPlaceClick(it) }
                         )
+                    }
+                    if (shown.size > visibleCount) {
+                        MoreButton(onClick = { visibleCount += PLACE_PAGE_SIZE })
                     }
                 }
 
