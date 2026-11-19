@@ -24,11 +24,13 @@ import androidx.compose.runtime.LaunchedEffect
 import com.example.honbap.data.model.Place
 import com.example.honbap.data.repository.PlaceRepository
 import com.example.honbap.util.Resource
+import com.example.honbap.util.rememberIsOnline
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,8 +66,9 @@ fun MainPage(
     onPlaceClick: (Place) -> Unit = {}
 ) {
 
-    var activeBtn by remember { mutableStateOf("거리순") }
-    var textState by remember { mutableStateOf("") }
+    // 상세 화면에서 돌아오거나 화면을 돌려도 검색어/필터가 유지되도록 rememberSaveable 사용
+    var activeBtn by rememberSaveable { mutableStateOf("거리순") }
+    var textState by rememberSaveable { mutableStateOf("") }
     val repository = remember { PlaceRepository() }
     var places by remember { mutableStateOf<List<Place>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -73,6 +76,12 @@ fun MainPage(
     var networkError by remember { mutableStateOf(false) }
     // 다시 시도 버튼을 누르면 값이 바뀌어 검색을 다시 실행함
     var retryKey by remember { mutableIntStateOf(0) }
+    val online = rememberIsOnline()
+
+    // 오류 화면에서 연결이 돌아오면 자동으로 다시 불러옴
+    LaunchedEffect(online) {
+        if (online && networkError) retryKey++
+    }
 
     // 입력이 멈춘 뒤 0.4초 후 호출, 빈 입력이면 주변 음식점 (이전 호출은 자동 취소됨)
     LaunchedEffect(textState, retryKey) {
@@ -182,7 +191,7 @@ fun MainPage(
                         containerColor = if (activeBtn == "학교 기준 1km") Mint else BgSurface
                     ),
                     shape = HonbapShapes.full,
-                    border = BorderStroke(1.dp, HonbapGray)
+                    border = if (activeBtn != "학교 기준 1km") BorderStroke(1.dp, HonbapGray) else null
                 ) {
                     Text(
                         text = "학교 기준 1km",

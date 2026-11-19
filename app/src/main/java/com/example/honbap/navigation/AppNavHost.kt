@@ -27,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.honbap.data.model.Place
 import com.example.honbap.data.model.Review
+import com.example.honbap.data.model.shortCategory
 import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.ui.favorite.FavoriteScreen
 import com.example.honbap.ui.getStarted.GetStarted
@@ -73,6 +74,7 @@ fun AppNavHost(
                     }
                 },
                 onSkip = {
+                    scope.launch { context.setOnboardingDone() }
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.ONBOARDING) { inclusive = true }
                     }
@@ -92,7 +94,7 @@ fun AppNavHost(
                 startWithRegister = false,
                 onAuthSuccess = {
                     navController.navigate(Routes.MAIN) {
-                        popUpTo(Routes.GET_STARTED) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
@@ -103,7 +105,7 @@ fun AppNavHost(
                 startWithRegister = true,
                 onAuthSuccess = {
                     navController.navigate(Routes.MAIN) {
-                        popUpTo(Routes.GET_STARTED) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
@@ -142,7 +144,7 @@ fun AppNavHost(
                 }
                 PlaceDetailScreen(
                     name = place.name,
-                    subtitle = "${place.roadAddress} · ${place.category.substringAfterLast(" > ")} · ${place.distance}m ",
+                    subtitle = "${place.roadAddress} · ${place.shortCategory()} · ${place.distance}m",
                     uiState = uiState,
                     onBack = { navController.popBackStack() },
                     onWriteReviewClick = { navController.navigate(Routes.writeReview(place)) },
@@ -186,7 +188,7 @@ fun AppNavHost(
                 } else {
                     WriteReviewScreen(
                         placeName = place.name,
-                        categoryAndDistance = "...",
+                        categoryAndDistance = "${place.shortCategory()} · ${place.distance}m",
                         address = place.roadAddress.ifBlank { place.address },
                         initial = myReview,
                         isSaving = isSaving,
