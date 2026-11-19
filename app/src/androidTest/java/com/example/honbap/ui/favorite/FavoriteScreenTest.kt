@@ -1,9 +1,12 @@
 package com.example.honbap.ui.favorite
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.honbap.data.model.Place
 import org.junit.Assert.assertEquals
@@ -62,5 +65,53 @@ class FavoriteScreenTest {
 
         composeRule.onNodeWithText("또 가고 싶은 곳 4곳").assertIsDisplayed()
         composeRule.onNodeWithText("멘야 소라").assertIsDisplayed()
+    }
+
+    private fun manyPlaces(count: Int) = (1..count).map {
+        Place("p$it", "장소 $it", "음식점 > 한식", "", "", "", 37.0, 127.0, "", "${it * 10}")
+    }
+
+    @Test
+    fun 적으면_더_보기_버튼이_없다() {
+        composeRule.setContent { FavoriteScreen(places = places) }
+
+        composeRule.onNodeWithText("더 보기").assertDoesNotExist()
+    }
+
+    @Test
+    fun 많으면_15곳만_보여주고_더_보기로_나머지를_보여준다() {
+        composeRule.setContent { FavoriteScreen(places = manyPlaces(20)) }
+        val list = composeRule.onNode(hasScrollAction())
+
+        // 개수는 전체 기준
+        composeRule.onNodeWithText("또 가고 싶은 곳 20곳").assertIsDisplayed()
+
+        list.performScrollToNode(hasText("더 보기"))
+        composeRule.onNodeWithText("장소 15").assertIsDisplayed()
+        composeRule.onNodeWithText("장소 16").assertDoesNotExist()
+
+        composeRule.onNodeWithText("더 보기").performClick()
+
+        list.performScrollToNode(hasText("장소 20"))
+        composeRule.onNodeWithText("장소 20").assertIsDisplayed()
+        composeRule.onNodeWithText("더 보기").assertDoesNotExist()
+    }
+
+    @Test
+    fun 더_보기를_누를_때마다_15곳씩_늘어난다() {
+        composeRule.setContent { FavoriteScreen(places = manyPlaces(40)) }
+        val list = composeRule.onNode(hasScrollAction())
+
+        list.performScrollToNode(hasText("더 보기"))
+        composeRule.onNodeWithText("더 보기").performClick()
+
+        // 30곳까지 보이고 아직 10곳이 남아 버튼이 남아 있음
+        list.performScrollToNode(hasText("더 보기"))
+        composeRule.onNodeWithText("장소 30").assertIsDisplayed()
+        composeRule.onNodeWithText("장소 31").assertDoesNotExist()
+
+        composeRule.onNodeWithText("더 보기").performClick()
+        list.performScrollToNode(hasText("장소 40"))
+        composeRule.onNodeWithText("더 보기").assertDoesNotExist()
     }
 }
