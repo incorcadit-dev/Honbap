@@ -5,19 +5,33 @@ import com.example.honbap.data.model.PlaceStats
 import com.example.honbap.data.model.Review
 import com.example.honbap.util.Resource
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
-import kotlin.text.get
 
 class ReviewRepository {
     private val db = FirebaseFirestore.getInstance()
 
     suspend fun getPlaceStats(placeId: String): Resource<PlaceStats> = safeCall {
         db.collection("places").document(placeId).get().await().toObject(PlaceStats::class.java) ?: PlaceStats()
+    }
+
+    /**
+     * 목록 카드용으로 여러 장소의 통계를 한 번에 조회. 리뷰가 없는 장소는 결과에 없음
+     * whereIn은 한 번에 30개까지라 나눠서 조회함
+     */
+    suspend fun getStatsFor(placeIds: List<String>): Resource<Map<String, PlaceStats>> = safeCall {
+        placeIds.distinct().chunked(30).flatMap { chunk ->
+            db.collection("places")
+                .whereIn(FieldPath.documentId(), chunk)
+                .get().await()
+                .documents
+                .mapNotNull { doc -> doc.toObject(PlaceStats::class.java)?.let { doc.id to it } }
+        }.toMap()
     }
 
     suspend fun getRecentReviews(placeId: String, limit: Long = 2): Resource<List<Review>> = safeCall {
@@ -37,7 +51,7 @@ class ReviewRepository {
             val msg = when (e.code) {
                 FirebaseFirestoreException.Code.PERMISSION_DENIED -> "읽기 권한이 없어요. 로그인 상태를 확인해주세요."
                 FirebaseFirestoreException.Code.UNAVAILABLE -> "네트워크 연결을 확인해주세요."
-                else -> "데이터를 불러오지 못했어요. ({$e.code)}"
+                else -> "데이터를 불러오지 못했어요. (${e.code})"
             }
             Resource.Error(msg, e)
         } catch (e: Exception) {

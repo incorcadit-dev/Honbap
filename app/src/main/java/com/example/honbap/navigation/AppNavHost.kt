@@ -9,6 +9,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,7 +21,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -52,7 +52,9 @@ fun AppNavHost(
 
     fun navigateToTab(route: String) {
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) {
+            // 로그인 후에는 그래프의 시작 화면(온보딩 등)이 백스택에 없어서
+            // findStartDestination()으로는 아무것도 안 지워져 탭이 계속 쌓임. 탭의 루트인 MAIN 기준으로 정리
+            popUpTo(Routes.MAIN) {
                 saveState = true
             }
             launchSingleTop = true
@@ -127,8 +129,10 @@ fun AppNavHost(
                 LaunchedEffect(Unit) { navController.popBackStack() }
             } else {
                 var uiState by remember(place.id) { mutableStateOf<DetailUiState>(DetailUiState.Loading) }
+                var retryKey by remember { mutableIntStateOf(0) }
 
-                LaunchedEffect(place.id) {
+                LaunchedEffect(place.id, retryKey) {
+                    uiState = DetailUiState.Loading
                     val repo = ReviewRepository()
                     val stats = repo.getPlaceStats(place.id)
                     val reviews = repo.getRecentReviews(place.id)
@@ -144,21 +148,23 @@ fun AppNavHost(
                 }
                 PlaceDetailScreen(
                     name = place.name,
-                    subtitle = "${place.roadAddress} · ${place.shortCategory()} · ${place.distance}m",
+                    subtitle = listOf(
+                        place.roadAddress.ifBlank { place.address },
+                        place.shortCategory(),
+                        place.distance.takeIf { it.isNotBlank() }?.let { "${it}m" }.orEmpty()
+                    ).filter { it.isNotBlank() }.joinToString(" · "),
                     uiState = uiState,
                     onBack = { navController.popBackStack() },
+                    onRetry = { retryKey++ },
                     onWriteReviewClick = { navController.navigate(Routes.writeReview(place)) },
                     onKakaoMapClick = {
-                        if (place.placeUrl.isNotBlank()) {
+                        if (place.placeUrl.isBlank()) {
+                            Toast.makeText(context, "카카오맵 링크가 없는 장소예요.", Toast.LENGTH_SHORT).show()
+                        } else {
                             try {
-                                context.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        place.placeUrl.toUri()
-                                    )
-                                )
+                                context.startActivity(Intent(Intent.ACTION_VIEW, place.placeUrl.toUri()))
                             } catch (e: ActivityNotFoundException) {
-
+                                Toast.makeText(context, "링크를 열 수 있는 앱이 없어요.", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }

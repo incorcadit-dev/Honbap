@@ -4,7 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,12 +42,15 @@ fun GetStarted(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(BgSurface)
     ) {
+        // 고정 높이(515dp)면 작은 화면에서 버튼이 밀려나므로 남는 공간을 일러스트가 차지하게 함
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(515.dp)
-                .background(Tint),
+                .weight(1f)
+                .background(Tint)
+                .statusBarsPadding(),
             contentAlignment = Alignment.Center
         ) {
             HonbapLottie(
@@ -58,11 +62,11 @@ fun GetStarted(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight()
                 .offset(y = (-24).dp)
                 .clip(RoundedCornerShape(topStart = HonbapRadius.xxl, topEnd = HonbapRadius.xxl))
                 .background(BgSurface)
-                .padding(start = 24.dp, end = 24.dp),
+                .navigationBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, top = 30.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text(

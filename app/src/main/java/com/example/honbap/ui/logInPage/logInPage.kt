@@ -33,6 +33,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
@@ -117,7 +125,10 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgColor),
+            .background(BgColor)
+            .statusBarsPadding()
+            // 키보드가 올라오면 화면을 줄여 입력칸과 버튼이 가려지지 않게 함
+            .imePadding(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         HonbapLottie(
@@ -134,6 +145,7 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                 .clip(RoundedCornerShape(topStart = HonbapRadius.xxl, topEnd = HonbapRadius.xxl))
                 .background(color = BgSurface)
                 .padding(24.dp)
+                .navigationBarsPadding()
         ) {
             CompositionLocalProvider(LocalRippleConfiguration provides null) {
                 Row(
@@ -150,6 +162,7 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                             onClick = {
                                 logInState.value = true
                                 registerState.value = false
+                                errorState.value = null
                             }
                         ) {
                             Text(
@@ -175,6 +188,7 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                             onClick = {
                                 logInState.value = false
                                 registerState.value = true
+                                errorState.value = null
                             }
                         ) {
                             Text(
@@ -191,8 +205,12 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                 }
             }
 
+            // 입력칸 영역만 스크롤되고 로그인 버튼은 항상 아래에 보이도록 함
             Column(
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 24.dp)
             ) {
                 if (registerState.value) {
                     Column {
@@ -206,6 +224,8 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                             value = nameState.value,
                             onValueChange = { nameState.value = it },
                             placeholder = { Text("이름을 입력해주세요", color = TextTernary) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                             shape = HonbapShapes.xl,
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
@@ -231,6 +251,11 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                         value = emailState.value,
                         onValueChange = { emailState.value = it },
                         placeholder = { Text("이메일을 입력해주세요", color = TextTernary) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
                         shape = HonbapShapes.xl,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -256,6 +281,10 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                         placeholder = { Text("비밀번호를 입력해주세요", color = TextTernary) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
                         shape = HonbapShapes.xl,
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -299,10 +328,10 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
-
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp)
             ) {
                 Button(
                     enabled = !loading.value,
@@ -355,9 +384,11 @@ fun LogInPage(startWithRegister: Boolean = false, onAuthSuccess: () -> Unit = {}
                             if (registerState.value) {
                                 logInState.value = true
                                 registerState.value = false
+                                errorState.value = null
                             } else {
                                 logInState.value = false
                                 registerState.value = true
+                                errorState.value = null
                             }
                         },
                         contentPadding = PaddingValues(0.dp)

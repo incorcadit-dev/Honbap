@@ -7,7 +7,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +39,8 @@ import com.example.honbap.ui.theme.Cream
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.R
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.PlaceStats
+import java.util.Locale
 import com.example.honbap.data.model.shortCategory
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.HonbapTextStyles
@@ -47,41 +49,57 @@ import com.example.honbap.ui.theme.Sceleton
 import com.example.honbap.ui.theme.SceletonSubtle
 import com.example.honbap.ui.theme.TextPrimiry
 import com.example.honbap.ui.theme.TextSecondary
+import com.example.honbap.ui.theme.TextTernary
 
 /** 검색, 저장한 장소 화면에서 공통으로 쓰는 음식점 카드 */
 @Composable
 fun PlaceCard(
     place: Place,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    stats: PlaceStats? = null
 ) {
+    val reviewed = stats?.takeIf { it.reviewCount > 0 }
     PlaceCard(
         modifier = modifier,
         name = place.name,
-        subtitle = "${place.shortCategory()} · ${place.distance}m",
+        subtitle = listOf(
+            place.shortCategory(),
+            place.distance.takeIf { it.isNotBlank() }?.let { "${it}m" }.orEmpty()
+        ).filter { it.isNotBlank() }.joinToString(" · "),
+        rating = reviewed?.average(),
+        tags = reviewed?.topTags()?.joinToString(" · ") { it.label }.orEmpty(),
         onClick = onClick
     )
 }
 
+/**
+ * @param rating 평균 별점, 리뷰가 없으면 null이고 뱃지를 숨김
+ * @param tags 리뷰어들이 많이 고른 태그, 비어 있으면 안내 문구를 보여줌
+ */
 @Composable
 fun PlaceCard(
     modifier: Modifier = Modifier,
     name: String = "멘야 소라",
     subtitle: String = "라멘 · 350m",
+    rating: Double? = null,
+    tags: String = "",
     onClick: () -> Unit = {}
 ) {
     Card(
+        onClick = onClick,
+        // 큰 글꼴 설정에서도 세 줄이 잘리지 않도록 최소 높이만 지정
         modifier = modifier
             .fillMaxWidth()
-            .height(92.dp)
-            .clickable(onClick = onClick),
+            .heightIn(min = 92.dp),
         shape = HonbapShapes.xl,
         colors = CardDefaults.cardColors(containerColor = BgSurface),
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp),
+                .fillMaxWidth()
+                .heightIn(min = 92.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -92,14 +110,14 @@ fun PlaceCard(
             ) {
                 Image(
                     painter = painterResource(R.drawable.img_food_ramen),
-                    contentDescription = "카테고리",
+                    contentDescription = null,
                     modifier = Modifier.size(44.dp)
                 )
             }
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = 14.dp)
+                    .padding(start = 14.dp, end = 8.dp)
             ) {
                 Text(
                     text = name,
@@ -116,35 +134,36 @@ fun PlaceCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "키오스크 · 바 좌석",
+                    text = tags.ifBlank { if (rating == null) "아직 리뷰가 없어요" else "선택된 태그가 없어요" },
+                    color = if (tags.isBlank()) TextTernary else TextPrimiry,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.height(32.dp).width(65.dp)
-                    .background(color = MintStrong, shape = HonbapShapes.xl)
-            ){
-
-                Icon(
-                    painter = painterResource(R.drawable.ic_star),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
+            if (rating != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .height(32.dp)
+                        .widthIn(min = 65.dp)
+                        .background(color = MintStrong, shape = HonbapShapes.xl)
+                        .padding(horizontal = 8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_star),
+                        contentDescription = "평점",
+                        tint = TextPrimiry,
+                        modifier = Modifier.size(16.dp)
                     )
-
-                Box(){
                     Text(
-                        text = "4.8",
+                        text = String.format(Locale.US, "%.1f", rating),
                         style = HonbapTextStyles.bodyMBold,
+                        color = TextPrimiry
                     )
                 }
             }
-
         }
-
-
     }
 }
 
@@ -220,5 +239,5 @@ private fun PlaceCardSkeletonPreview() {
 @Preview(showBackground = true, backgroundColor = 0xFFFF0000)
 @Composable
 private fun PlaceCardPreview() {
-    PlaceCard(modifier = Modifier.padding(16.dp))
+    PlaceCard(modifier = Modifier.padding(16.dp), rating = 4.8, tags = "키오스크 주문 · 바 좌석")
 }

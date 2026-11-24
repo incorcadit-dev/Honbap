@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -61,6 +64,7 @@ fun PlaceDetailScreen(
     subtitle: String,
     uiState: DetailUiState,
     onBack: () -> Unit = {},
+    onRetry: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
     onWriteReviewClick: () -> Unit = {},
     onKakaoMapClick: () -> Unit = {}
@@ -95,7 +99,8 @@ fun PlaceDetailScreen(
                     onClick = onBack,
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(start = 20.dp, top = 52.dp)
+                        .statusBarsPadding()
+                        .padding(start = 20.dp, top = 20.dp)
                 )
                 CircleIconButton(
                     iconRes = R.drawable.ic_bookmark,
@@ -103,7 +108,8 @@ fun PlaceDetailScreen(
                     onClick = onBookmarkClick,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(end = 20.dp, top = 52.dp)
+                        .statusBarsPadding()
+                        .padding(end = 20.dp, top = 20.dp)
                 )
             }
             Column(
@@ -131,16 +137,31 @@ fun PlaceDetailScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 80.dp)
-                            ) { CircularProgressIndicator() }
+                                    .padding(top = 80.dp),
+                                contentAlignment = Alignment.Center
+                            ) { CircularProgressIndicator(color = Mint) }
                         }
 
                         is DetailUiState.Error -> {
-                            Text(
-                                text = uiState.message,
-                                color = TextSecondary,
-                                modifier = Modifier.padding(top = 40.dp)
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 40.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = uiState.message,
+                                    color = TextSecondary,
+                                    style = HonbapTextStyles.bodyM
+                                )
+                                TextButton(onClick = onRetry) {
+                                    Text(
+                                        text = "다시 시도",
+                                        style = HonbapTextStyles.bodyMBold,
+                                        color = TextPrimiry
+                                    )
+                                }
+                            }
                         }
 
                         is DetailUiState.Loaded -> {
@@ -167,6 +188,7 @@ fun PlaceDetailScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -181,7 +203,8 @@ fun PlaceDetailScreen(
                     contentColor = TextPrimiry
                 )
             ) {
-                Text(text = "첫 리뷰 쓰기",
+                val hasReviews = uiState is DetailUiState.Loaded && uiState.stats.reviewCount > 0
+                Text(text = if (hasReviews) "리뷰 쓰기" else "첫 리뷰 쓰기",
                     style = HonbapTextStyles.button,
                     maxLines = 1,
                     softWrap = false
@@ -378,8 +401,8 @@ private fun StarRow(
             Icon(
                 painter = painterResource(id = R.drawable.ic_star),
                 contentDescription = null,
-                tint = if (index < filled) TextPrimiry else TextPrimiry.copy(alpha = 0.25f),
-                modifier = Modifier.size(18.dp)
+                tint = if (index < filled) color else color.copy(alpha = 0.25f),
+                modifier = Modifier.size(size)
             )
         }
     }

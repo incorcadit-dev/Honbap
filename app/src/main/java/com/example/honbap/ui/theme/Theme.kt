@@ -1,50 +1,27 @@
 package com.example.honbap.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
+// 디자인이 라이트 전용이라 시스템이 다크 모드여도 항상 이 색을 씀.
+// on* 색을 지정하지 않으면 기본 Text 색이 테마에 따라 흰색이 되어 밝은 배경에서 안 보임
+private val HonbapColorScheme = lightColorScheme(
     primary = MintStrong,
+    onPrimary = TextPrimiry,
     secondary = Mint,
-    tertiary = Pink80,
+    onSecondary = TextPrimiry,
     background = BgColor,
+    onBackground = TextPrimiry,
     surface = BgSurface,
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = MintStrong,
-    secondary = Mint,
-    tertiary = Pink40,
-    background = BgColor,
-    surface = BgSurface,
+    onSurface = TextPrimiry,
+    onSurfaceVariant = TextSecondary,
 )
 
 @Composable
-fun HonbapTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+ (установлено в false, чтобы использовать пользовательские цвета темы)
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun HonbapTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = HonbapColorScheme,
         typography = Typography,
         shapes = Shapes,
         content = content

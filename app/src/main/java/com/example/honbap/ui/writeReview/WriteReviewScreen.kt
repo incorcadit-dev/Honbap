@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,7 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,11 +67,12 @@ fun WriteReviewScreen (
     onSubmit: (rating: Int, tags: Set<FeatureTag>, text: String) -> Unit = { _, _, _ -> },
     isSaving: Boolean = false
 ) {
-    var rating by remember { mutableIntStateOf(initial?.rating ?: 0) }
-    var selectedTags by remember {
-        mutableStateOf(initial?.tags.orEmpty().mapNotNull{ FeatureTag.fromKey(it) }.toSet())
+    // 화면 회전 등으로 다시 만들어져도 입력한 내용이 남도록 rememberSaveable 사용
+    var rating by rememberSaveable { mutableIntStateOf(initial?.rating ?: 0) }
+    var selectedTags by rememberSaveable(stateSaver = FeatureTagSetSaver) {
+        mutableStateOf(initial?.tags.orEmpty().mapNotNull { FeatureTag.fromKey(it) }.toSet())
     }
-    var text by remember { mutableStateOf(initial?.text ?: "") }
+    var text by rememberSaveable { mutableStateOf(initial?.text ?: "") }
 
     Column(
         modifier = Modifier
@@ -79,7 +83,8 @@ fun WriteReviewScreen (
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 52.dp),
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 20.dp),
             contentAlignment = Alignment.Center
         ) {
             CircleIconButton(
@@ -152,7 +157,8 @@ fun WriteReviewScreen (
             Box {
                 OutlinedTextField(
                     value = text,
-                    onValueChange = { if (it.length <= 50) text = it },
+                    // 붙여넣기로 50자를 넘으면 통째로 무시하지 않고 50자까지만 남김
+                    onValueChange = { text = it.take(50) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(112.dp),
@@ -192,6 +198,7 @@ fun WriteReviewScreen (
             enabled = rating > 0 && !isSaving,
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp)
                 .height(60.dp),
             colors = ButtonDefaults.buttonColors(
@@ -205,6 +212,11 @@ fun WriteReviewScreen (
         }
     }
 }
+
+private val FeatureTagSetSaver = listSaver<Set<FeatureTag>, String>(
+    save = { tags -> tags.map { it.key } },
+    restore = { keys -> keys.mapNotNull { FeatureTag.fromKey(it) }.toSet() }
+)
 
 @Composable
 private fun PlaceSummaryRow(name: String, categoryAndDistance: String, address: String) {

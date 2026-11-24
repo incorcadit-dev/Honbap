@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.PlaceStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,7 +56,8 @@ class PlaceCardTest {
             PlaceCard(
                 modifier = Modifier.width(320.dp),
                 name = longName,
-                subtitle = "라멘 · 350m"
+                subtitle = "라멘 · 350m",
+                rating = 4.8
             )
         }
 
@@ -68,6 +71,23 @@ class PlaceCardTest {
         assertTrue("이름이 한 줄을 넘음", nameBounds.height < 40.dp)
         assertTrue("이름이 평점 뱃지를 침범함", nameBounds.right <= ratingBounds.left)
         assertTrue("평점 뱃지가 카드 밖으로 밀려남", ratingBounds.right <= 320.dp)
+    }
+
+    @Test
+    fun 통계가_있으면_평균_별점과_상위_태그가_보인다() {
+        val stats = PlaceStats(reviewCount = 2, ratingSum = 9, tagCounts = mapOf("kiosk" to 2, "bar_seat" to 1))
+        composeRule.setContent { PlaceCard(place = place, onClick = {}, stats = stats) }
+
+        composeRule.onNodeWithText("4.5").assertIsDisplayed()
+        composeRule.onNodeWithText("키오스크 주문 · 바 좌석").assertIsDisplayed()
+    }
+
+    @Test
+    fun 리뷰가_없으면_평점_뱃지_대신_안내_문구가_보인다() {
+        composeRule.setContent { PlaceCard(place = place, onClick = {}) }
+
+        composeRule.onNodeWithText("아직 리뷰가 없어요").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("평점").assertDoesNotExist()
     }
 
     @Test

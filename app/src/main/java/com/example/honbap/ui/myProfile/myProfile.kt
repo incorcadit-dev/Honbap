@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.honbap.R
 import com.google.firebase.auth.FirebaseAuth
@@ -57,8 +59,10 @@ fun MyProfileScreen(
 ) {
 
     val user = FirebaseAuth.getInstance().currentUser
-    val name: String? = user?.displayName
-    var email: String? = user?.email
+    // 이름을 설정하지 않은 계정도 있으므로 가짜 예시 값 대신 중립적인 문구를 보여줌
+    val name = user?.displayName?.takeIf { it.isNotBlank() } ?: "혼밥러"
+    val email = user?.email?.takeIf { it.isNotBlank() } ?: "-"
+
 
     Scaffold(
         bottomBar = {
@@ -93,13 +97,17 @@ fun MyProfileScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = name ?: "홍길동",
-                style = HonbapTextStyles.headingS
+                text = name,
+                style = HonbapTextStyles.headingS,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(9.dp))
             Text(
-                text = email ?: "mina@onulhonbap.app",
-                color = TextSecondary
+                text = email,
+                color = TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(37.dp))
             Column(
@@ -118,8 +126,12 @@ fun MyProfileScreen(
                         style = HonbapTextStyles.bodyM
                     )
                     Text(
-                        text = name ?: "홍길동",
-                        style = HonbapTextStyles.bodyM
+                        text = name,
+                        style = HonbapTextStyles.bodyM,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 16.dp)
                     )
                 }
 
@@ -142,8 +154,12 @@ fun MyProfileScreen(
                         style = HonbapTextStyles.bodyM
                     )
                     Text(
-                        text =  email ?: "mina@onulhonbap.app",
-                        style = HonbapTextStyles.bodyM
+                        text = email,
+                        style = HonbapTextStyles.bodyM,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 16.dp)
                     )
                 }
             }

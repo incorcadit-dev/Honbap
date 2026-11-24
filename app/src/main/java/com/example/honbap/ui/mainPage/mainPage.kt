@@ -22,7 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.PlaceStats
 import com.example.honbap.data.repository.PlaceRepository
+import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.util.Resource
 import com.example.honbap.util.rememberIsOnline
 import kotlinx.coroutines.delay
@@ -73,6 +75,9 @@ fun MainPage(
     var textState by rememberSaveable { mutableStateOf("") }
     val repository = remember { PlaceRepository() }
     var places by remember { mutableStateOf<List<Place>>(emptyList()) }
+    val reviewRepository = remember { ReviewRepository() }
+    // 장소 ID -> 리뷰 통계, 리뷰가 없는 장소는 없음
+    var placeStats by remember { mutableStateOf<Map<String, PlaceStats>>(emptyMap()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var networkError by remember { mutableStateOf(false) }
@@ -110,6 +115,14 @@ fun MainPage(
         }
         places = all
         loading = false
+    }
+
+    // 목록이 바뀌면 카드에 보여줄 별점/태그를 한 번에 불러옴 (실패하면 뱃지 없이 표시)
+    LaunchedEffect(places) {
+        if (places.isEmpty()) return@LaunchedEffect
+        (reviewRepository.getStatsFor(places.map { it.id }) as? Resource.Success)?.let {
+            placeStats = it.data
+        }
     }
     // 1km 필터는 클라이언트에서 거리(m)로 거름
     val shown = if (activeBtn == "학교 기준 1km")
@@ -236,6 +249,7 @@ fun MainPage(
                     shown.take(visibleCount).forEach {
                         PlaceCard(
                             place = it,
+                            stats = placeStats[it.id],
                             onClick = { onPlaceClick(it) }
                         )
                     }
