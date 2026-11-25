@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -59,15 +60,16 @@ fun NavBar(
             val isSearchActive = currentRoute == Routes.MAIN
             Button(
                 onClick = onSearchClick,
+                // 큰 글꼴에서 라벨이 버튼 밖으로 나가지 않도록 최소 크기만 지정
                 modifier = Modifier
-                    .height(56.dp)
-                    .width(56.dp),
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp),
                 shape = HonbapShapes.lg,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isSearchActive) MintStrong else Color.Transparent,
                     contentColor = if (isSearchActive) TextPrimiry else TextSecondary
                 ),
-                contentPadding = PaddingValues(0.dp)
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,7 +82,9 @@ fun NavBar(
 
                     Text(
                         text = "검색",
-                        style = HonbapTextStyles.caption
+                        style = HonbapTextStyles.caption,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -89,15 +93,16 @@ fun NavBar(
             val isBookmarkActive = currentRoute == Routes.FAVORITE
             Button(
                 onClick = onFavoriteClick,
+                // 큰 글꼴에서 라벨이 버튼 밖으로 나가지 않도록 최소 크기만 지정
                 modifier = Modifier
-                    .height(56.dp)
-                    .width(56.dp),
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp),
                 shape = HonbapShapes.lg,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isBookmarkActive) MintStrong else Color.Transparent,
                     contentColor = if (isBookmarkActive) TextPrimiry else TextSecondary
                 ),
-                contentPadding = PaddingValues(0.dp)
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -110,7 +115,9 @@ fun NavBar(
 
                     Text(
                         text = "저장",
-                        style = HonbapTextStyles.caption
+                        style = HonbapTextStyles.caption,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -119,15 +126,16 @@ fun NavBar(
             val isUserActive = currentRoute == Routes.MY_PROFILE
             Button(
                 onClick = onMyPageClick,
+                // 큰 글꼴에서 라벨이 버튼 밖으로 나가지 않도록 최소 크기만 지정
                 modifier = Modifier
-                    .height(56.dp)
-                    .width(56.dp),
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp),
                 shape = HonbapShapes.lg,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isUserActive) MintStrong else Color.Transparent,
                     contentColor = if (isUserActive) TextPrimiry else TextSecondary
                 ),
-                contentPadding = PaddingValues(0.dp)
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -140,7 +148,9 @@ fun NavBar(
 
                     Text(
                         text = "프로필",
-                        style = HonbapTextStyles.caption
+                        style = HonbapTextStyles.caption,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
