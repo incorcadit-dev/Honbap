@@ -79,6 +79,8 @@ fun MainPage(
     val loading = viewModel.loading
     val error = viewModel.error
     val networkError = viewModel.networkError
+    val statsLoading = viewModel.statsLoading
+    val statsError = viewModel.statsError
     val online = rememberIsOnline()
 
     // 오류 화면에서 연결이 돌아오면 자동으로 다시 불러옴
@@ -177,7 +179,8 @@ fun MainPage(
             }
 
             Spacer(modifier = Modifier.height(19.dp))
-            if (loading) {
+            // 태그 필터는 별점/태그가 있어야 거를 수 있어서, 결과가 없는데 아직 불러오는 중이면 스켈레톤 유지
+            if (loading || (selectedTag != null && shown.isEmpty() && statsLoading)) {
                 Column(
                     modifier = Modifier.padding(top = 41.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -229,6 +232,7 @@ fun MainPage(
                     Text(
                         text = when {
                             error != null -> "불러오지 못했어요"
+                            selectedTag != null && places.isNotEmpty() && statsError -> "태그 정보를 불러오지 못했어요"
                             selectedTag != null && places.isNotEmpty() -> "'${selectedTag.label}' 리뷰가 있는 곳이 없어요"
                             else -> "검색 결과가 없어요"
                         },
@@ -238,7 +242,9 @@ fun MainPage(
                     Spacer(modifier = Modifier.height(15.dp))
 
                     Text(
-                        text = error ?: if (selectedTag != null && places.isNotEmpty())
+                        text = error ?: if (selectedTag != null && places.isNotEmpty() && statsError)
+                            "잠시 후 다시 시도하거나\n'전체'에서 둘러보세요."
+                        else if (selectedTag != null && places.isNotEmpty())
                             "다른 태그를 고르거나 직접 다녀와서\n첫 리뷰를 남겨주세요."
                         else "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
                         style = HonbapTextStyles.bodyM,

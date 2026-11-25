@@ -35,6 +35,14 @@ class MainPageViewModel(
     var loading by mutableStateOf(true)
         private set
 
+    /** 별점/태그를 불러오는 중. 태그 필터는 이 값이 있어야 거를 수 있음 */
+    var statsLoading by mutableStateOf(false)
+        private set
+
+    /** 마지막 별점/태그 요청이 실패했으면 true */
+    var statsError by mutableStateOf(false)
+        private set
+
     var error by mutableStateOf<String?>(null)
         private set
 
@@ -81,8 +89,9 @@ class MainPageViewModel(
                 }
             }
             places = all
-            loading = false
+            // 목록과 함께 통계 로딩 상태를 켜서 태그 필터가 잠깐 '결과 없음'을 보여주지 않게 함
             refreshStats()
+            loading = false
         }
     }
 
@@ -95,10 +104,17 @@ class MainPageViewModel(
      */
     fun refreshStats() {
         val ids = places.map { it.id }
-        if (ids.isEmpty()) return
         statsJob?.cancel()
+        if (ids.isEmpty()) {
+            statsLoading = false
+            return
+        }
+        statsLoading = true
         statsJob = viewModelScope.launch {
-            (reviewRepository.getStatsFor(ids) as? Resource.Success)?.let { placeStats = it.data }
+            val result = reviewRepository.getStatsFor(ids)
+            if (result is Resource.Success) placeStats = result.data
+            statsError = result !is Resource.Success
+            statsLoading = false
         }
     }
 }
