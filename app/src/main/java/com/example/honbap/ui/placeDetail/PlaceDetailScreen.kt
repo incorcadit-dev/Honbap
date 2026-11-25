@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.TextButton
@@ -196,7 +199,7 @@ fun PlaceDetailScreen(
                 onClick = onWriteReviewClick,
                 modifier = Modifier
                     .weight(1f)
-                    .height(60.dp),
+                    .heightIn(min = 60.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Mint,
@@ -206,15 +209,16 @@ fun PlaceDetailScreen(
                 val hasReviews = uiState is DetailUiState.Loaded && uiState.stats.reviewCount > 0
                 Text(text = if (hasReviews) "리뷰 쓰기" else "첫 리뷰 쓰기",
                     style = HonbapTextStyles.button,
+                    // 큰 글꼴에서 단어 중간에 줄바꿈되지 않도록 한 줄에 맞게 글자 크기를 줄임
                     maxLines = 1,
-                    softWrap = false
+                    autoSize = ButtonTextAutoSize
                 )
             }
             Button(
                 onClick = onKakaoMapClick,
                 modifier = Modifier
                     .weight(1f)
-                    .height(60.dp),
+                    .heightIn(min = 60.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BgSurface,
@@ -224,13 +228,19 @@ fun PlaceDetailScreen(
                 Text(
                     text = "카카오맵에서 보기",
                     style = HonbapTextStyles.button,
+                    // 큰 글꼴에서 단어 중간에 줄바꿈되지 않도록 한 줄에 맞게 글자 크기를 줄임
                     maxLines = 1,
-                    softWrap = false
+                    autoSize = ButtonTextAutoSize
                 )
             }
         }
     }
 }
+
+private val ButtonTextAutoSize = TextAutoSize.StepBased(
+    minFontSize = 10.sp,
+    maxFontSize = HonbapTextStyles.button.fontSize
+)
 
 @Composable
 internal fun CircleIconButton(
