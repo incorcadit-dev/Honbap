@@ -1,0 +1,104 @@
+package com.example.honbap.ui.mainPage
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.PlaceStats
+import com.example.honbap.data.repository.PlaceRepository
+import com.example.honbap.data.repository.ReviewRepository
+import com.example.honbap.util.Resource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+/**
+ * 검색 화면의 목록 상태.
+ * 화면(컴포지션)이 아니라 백스택 항목에 붙어 있어서 상세 화면에 다녀와도 목록이 남아 있음
+ * → 돌아올 때마다 카카오 API를 다시 부르지 않고, 오프라인이어도 보던 목록이 유지됨
+ */
+class MainPageViewModel(
+    private val placeRepository: PlaceRepository = PlaceRepository(),
+    private val reviewRepository: ReviewRepository = ReviewRepository()
+) : ViewModel() {
+
+    var places by mutableStateOf<List<Place>>(emptyList())
+        private set
+
+    /** 장소 ID -> 리뷰 통계, 리뷰가 없는 장소는 없음 */
+    var placeStats by mutableStateOf<Map<String, PlaceStats>>(emptyMap())
+        private set
+
+    var loading by mutableStateOf(true)
+        private set
+
+    var error by mutableStateOf<String?>(null)
+        private set
+
+    /** 받은 페이지가 하나도 없이 네트워크 오류가 났을 때만 true (오류 화면 표시용) */
+    var networkError by mutableStateOf(false)
+        private set
+
+    // 마지막으로 불러온(또는 불러오는 중인) 검색어, null이면 아직 한 번도 안 불러옴
+    private var loadedQuery: String? = null
+    private var searchJob: Job? = null
+    private var statsJob: Job? = null
+
+    /**
+     * 검색어로 목록을 불러옴. 같은 검색어를 이미 불러왔으면 아무것도 안 함
+     * 입력 중에는 0.4초 기다렸다가 호출하고, 새 검색어가 오면 이전 호출은 취소됨
+     */
+    fun search(query: String, force: Boolean = false) {
+        val q = query.trim()
+        if (!force && q == loadedQuery && !networkError) return
+
+        loadedQuery = q
+        searchJob?.cancel()
+        loading = true
+        error = null
+        networkError = false
+
+        searchJob = viewModelScope.launch {
+            if (q.isNotEmpty()) delay(400)
+            val all = mutableListOf<Place>()
+            for (page in 1..3) {
+                val result = if (q.isEmpty()) placeRepository.getNearbyPlaces(page)
+                else placeRepository.searchPlaces(q, page)
+                when (result) {
+                    is Resource.Success -> {
+                        all.addAll(result.data)
+                        if (result.data.size < 15) break
+                    }
+                    is Resource.Error -> {
+                        error = result.message
+                        // 이미 받은 페이지가 있으면 목록을 보여주고, 하나도 없을 때만 오류 화면
+                        networkError = result.throwable is IOException && all.isEmpty()
+                        break
+                    }
+                }
+            }
+            places = all
+            loading = false
+            refreshStats()
+        }
+    }
+
+    /** 다시 시도 버튼, 연결 복구 시 사용 */
+    fun retry(query: String) = search(query, force = true)
+
+    /**
+     * 카드에 보여줄 별점/태그만 다시 불러옴 (Firestore만 호출, 카카오 API는 안 부름)
+     * 리뷰를 쓰고 돌아왔을 때 바로 반영되도록 화면에 들어올 때마다 호출. 실패하면 기존 값 유지
+     */
+    fun refreshStats() {
+        val ids = places.map { it.id }
+        if (ids.isEmpty()) return
+        statsJob?.cancel()
+        statsJob = viewModelScope.launch {
+            (reviewRepository.getStatsFor(ids) as? Resource.Success)?.let { placeStats = it.data }
+        }
+    }
+}

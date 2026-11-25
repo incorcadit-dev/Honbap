@@ -17,17 +17,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.honbap.data.model.FeatureTag
 import com.example.honbap.data.model.Place
-import com.example.honbap.data.model.PlaceStats
-import com.example.honbap.data.repository.PlaceRepository
-import com.example.honbap.data.repository.ReviewRepository
-import com.example.honbap.util.Resource
 import com.example.honbap.util.rememberIsOnline
-import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,7 +56,6 @@ import com.example.honbap.ui.components.HonbapLottie
 import com.example.honbap.ui.components.NetworkErrorView
 import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.HonbapTextStyles
-import java.io.IOException
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.ui.theme.TextSecondary
 
@@ -67,68 +64,43 @@ fun MainPage(
     onSearchClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
     onMyPageClick: () -> Unit = {},
-    onPlaceClick: (Place) -> Unit = {}
+    onPlaceClick: (Place) -> Unit = {},
+    viewModel: MainPageViewModel = viewModel()
 ) {
 
     // 상세 화면에서 돌아오거나 화면을 돌려도 검색어/필터가 유지되도록 rememberSaveable 사용
-    var activeBtn by rememberSaveable { mutableStateOf("거리순") }
+    // 선택한 혼밥 태그 키, null이면 전체
+    var selectedTagKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedTag = FeatureTag.entries.firstOrNull { it.key == selectedTagKey }
     var textState by rememberSaveable { mutableStateOf("") }
-    val repository = remember { PlaceRepository() }
-    var places by remember { mutableStateOf<List<Place>>(emptyList()) }
-    val reviewRepository = remember { ReviewRepository() }
-    // 장소 ID -> 리뷰 통계, 리뷰가 없는 장소는 없음
-    var placeStats by remember { mutableStateOf<Map<String, PlaceStats>>(emptyMap()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var networkError by remember { mutableStateOf(false) }
-    // 다시 시도 버튼을 누르면 값이 바뀌어 검색을 다시 실행함
-    var retryKey by remember { mutableIntStateOf(0) }
+    // 목록은 ViewModel에 있어서 상세 화면에 다녀와도 다시 불러오지 않음
+    val places = viewModel.places
+    val placeStats = viewModel.placeStats
+    val loading = viewModel.loading
+    val error = viewModel.error
+    val networkError = viewModel.networkError
     val online = rememberIsOnline()
 
     // 오류 화면에서 연결이 돌아오면 자동으로 다시 불러옴
     LaunchedEffect(online) {
-        if (online && networkError) retryKey++
+        if (online && networkError) viewModel.retry(textState)
     }
 
-    // 입력이 멈춘 뒤 0.4초 후 호출, 빈 입력이면 주변 음식점 (이전 호출은 자동 취소됨)
-    LaunchedEffect(textState, retryKey) {
-        loading = true
-        if (textState.isNotBlank()) delay(400)
-        error = null
-        networkError = false
-        val all = mutableListOf<Place>()
-        for (page in 1..3) {
-            val result = if (textState.isBlank()) repository.getNearbyPlaces(page)
-            else repository.searchPlaces(textState.trim(), page)
-            when (result) {
-                is Resource.Success -> {
-                    all.addAll(result.data)
-                    if (result.data.size < 15) break
-                }
-                is Resource.Error -> {
-                    error = result.message
-                    // 이미 받은 페이지가 있으면 목록을 보여주고, 하나도 없을 때만 오류 화면
-                    networkError = result.throwable is IOException && all.isEmpty()
-                    break
-                }
-            }
-        }
-        places = all
-        loading = false
+    // 검색어가 바뀌면 불러옴 (같은 검색어면 ViewModel이 무시)
+    LaunchedEffect(textState) {
+        viewModel.search(textState)
     }
 
-    // 목록이 바뀌면 카드에 보여줄 별점/태그를 한 번에 불러옴 (실패하면 뱃지 없이 표시)
-    LaunchedEffect(places) {
-        if (places.isEmpty()) return@LaunchedEffect
-        (reviewRepository.getStatsFor(places.map { it.id }) as? Resource.Success)?.let {
-            placeStats = it.data
-        }
+    // 화면에 들어올 때마다(리뷰를 쓰고 돌아온 경우 포함) 별점만 새로 고침
+    LaunchedEffect(Unit) {
+        viewModel.refreshStats()
     }
-    // 1km 필터는 클라이언트에서 거리(m)로 거름
-    val shown = if (activeBtn == "학교 기준 1km")
-        places.filter { (it.distance.toIntOrNull() ?: Int.MAX_VALUE) <= 1000 } else places
+
+    // 태그 필터: 리뷰에서 해당 태그를 한 번이라도 받은 곳만 보여줌 (거리순 유지)
+    val shown = if (selectedTag == null) places
+        else places.filter { (placeStats[it.id]?.tagCounts?.get(selectedTag.key) ?: 0) > 0 }
     // 검색어나 필터가 바뀌면 다시 첫 15곳만 보여줌
-    var visibleCount by rememberSaveable(textState, activeBtn) { mutableIntStateOf(PLACE_PAGE_SIZE) }
+    var visibleCount by rememberSaveable(textState, selectedTagKey) { mutableIntStateOf(PLACE_PAGE_SIZE) }
 
     Scaffold(
         bottomBar = {
@@ -185,39 +157,24 @@ fun MainPage(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // 혼밥 태그 칩 (가로 스크롤)
             Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilledTonalButton(
-                    onClick = { activeBtn = "거리순" },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (activeBtn == "거리순") Mint else BgSurface,
-                    ),
-                    shape = HonbapShapes.full,
-                    border = if (activeBtn != "거리순") BorderStroke(1.dp, HonbapGray) else null
-                ) {
-                    Text(
-                        text = "거리순",
-                        style = HonbapTextStyles.bodyM
-                    )
-                }
-
-                FilledTonalButton(
-                    onClick = { activeBtn = "학교 기준 1km" },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (activeBtn == "학교 기준 1km") Mint else BgSurface
-                    ),
-                    shape = HonbapShapes.full,
-                    border = if (activeBtn != "학교 기준 1km") BorderStroke(1.dp, HonbapGray) else null
-                ) {
-                    Text(
-                        text = "학교 기준 1km",
-                        style = HonbapTextStyles.bodyM
+                FilterChipButton(
+                    text = "전체",
+                    selected = selectedTag == null,
+                    onClick = { selectedTagKey = null }
+                )
+                FeatureTag.entries.forEach { tag ->
+                    FilterChipButton(
+                        text = tag.label,
+                        selected = selectedTag == tag,
+                        onClick = { selectedTagKey = tag.key }
                     )
                 }
             }
-
-
 
             Spacer(modifier = Modifier.height(19.dp))
             if (loading) {
@@ -229,8 +186,8 @@ fun MainPage(
                 }
             } else if (networkError) {
                 NetworkErrorView(
-                    onRetry = { retryKey++ },
-                    onBackToSearch = { textState = ""; retryKey++ }
+                    onRetry = { viewModel.retry(textState) },
+                    onBackToSearch = { textState = ""; viewModel.retry("") }
                 )
             } else if (shown.isNotEmpty()) {
                 Row {
@@ -270,14 +227,20 @@ fun MainPage(
                     Spacer(modifier = Modifier.height(29.dp))
 
                     Text(
-                        text = if (error != null) "불러오지 못했어요" else "검색 결과가 없어요",
+                        text = when {
+                            error != null -> "불러오지 못했어요"
+                            selectedTag != null && places.isNotEmpty() -> "'${selectedTag.label}' 리뷰가 있는 곳이 없어요"
+                            else -> "검색 결과가 없어요"
+                        },
                         style = HonbapTextStyles.headingM
                     )
 
                     Spacer(modifier = Modifier.height(15.dp))
 
                     Text(
-                        text = error ?: "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
+                        text = error ?: if (selectedTag != null && places.isNotEmpty())
+                            "다른 태그를 고르거나 직접 다녀와서\n첫 리뷰를 남겨주세요."
+                        else "철자를 확인하거나 더 넓은 키워드로\n다시 검색해보세요.",
                         style = HonbapTextStyles.bodyM,
                         color = TextSecondary,
                         textAlign = TextAlign.Center
@@ -327,6 +290,20 @@ fun MainPage(
 
         }
 
+    }
+}
+
+@Composable
+private fun FilterChipButton(text: String, selected: Boolean, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = if (selected) Mint else BgSurface
+        ),
+        shape = HonbapShapes.full,
+        border = if (!selected) BorderStroke(1.dp, HonbapGray) else null
+    ) {
+        Text(text = text, style = HonbapTextStyles.bodyM, maxLines = 1)
     }
 }
 
