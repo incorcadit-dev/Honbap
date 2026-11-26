@@ -1,5 +1,7 @@
 package com.example.honbap.ui.favorite
 
+import androidx.compose.ui.text.style.TextAlign
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -129,7 +131,9 @@ fun FavoriteScreen(
                     Text(
                         text = "가보고 싶은 가게를 저장하면\n" +
                                 "여기에서 모아볼 수 있어요.",
-                        color = TextSecondary
+                        style = HonbapTextStyles.bodyM,
+                        color = TextSecondary,
+                        textAlign = TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.height(48.dp))
@@ -162,6 +166,8 @@ fun FavoriteScreen(
                         items(places.take(visibleCount), key = { it.id }) {
                             PlaceCard(
                                 place = it,
+                                // 저장 화면은 아직 별점을 불러오지 않아서 '평점 없음'이라고 단정하지 않음
+                                statsKnown = false,
                                 onClick = { onPlaceClick(it) }
                             )
                         }

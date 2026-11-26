@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.honbap.ui.components.PLACE_CARD_SKELETON_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Rule
+import com.example.honbap.data.model.FeatureTag
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -29,8 +30,9 @@ class MainPageTest {
 
         composeRule.onAllNodesWithTag(PLACE_CARD_SKELETON_TAG).assertCountEquals(6)
         composeRule.onNodeWithText("음식점 검색").assertIsDisplayed()
-        composeRule.onNodeWithText("거리순").assertIsDisplayed()
-        composeRule.onNodeWithText("학교 기준 1km").assertIsDisplayed()
+        // 거리순/1km 칩은 혼밥 태그 필터로 바뀜
+        composeRule.onNodeWithText("전체").assertIsDisplayed()
+        composeRule.onNodeWithText(FeatureTag.entries.first().label).assertIsDisplayed()
     }
 
     @Test

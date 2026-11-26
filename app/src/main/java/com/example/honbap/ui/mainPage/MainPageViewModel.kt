@@ -35,6 +35,10 @@ class MainPageViewModel(
     var loading by mutableStateOf(true)
         private set
 
+    /** 통계 요청이 성공해서 결과를 알고 있는 장소 ID (리뷰가 없어 placeStats에 없는 곳도 포함) */
+    var statsKnownIds by mutableStateOf<Set<String>>(emptySet())
+        private set
+
     /** 별점/태그를 불러오는 중. 태그 필터는 이 값이 있어야 거를 수 있음 */
     var statsLoading by mutableStateOf(false)
         private set
@@ -112,7 +116,10 @@ class MainPageViewModel(
         statsLoading = true
         statsJob = viewModelScope.launch {
             val result = reviewRepository.getStatsFor(ids)
-            if (result is Resource.Success) placeStats = result.data
+            if (result is Resource.Success) {
+                placeStats = result.data
+                statsKnownIds = ids.toSet()
+            }
             statsError = result !is Resource.Success
             statsLoading = false
         }

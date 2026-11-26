@@ -83,11 +83,58 @@ class PlaceCardTest {
     }
 
     @Test
-    fun 리뷰가_없으면_평점_뱃지_대신_안내_문구가_보인다() {
+    fun 리뷰가_없으면_평점_없음_뱃지와_안내_문구가_보인다() {
         composeRule.setContent { PlaceCard(place = place, onClick = {}) }
 
         composeRule.onNodeWithText("아직 리뷰가 없어요").assertIsDisplayed()
+        composeRule.onNodeWithText("평점 없음").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("평점").assertDoesNotExist()
+    }
+
+    @Test
+    fun 별점을_아직_모르면_평점_없음_대신_대시를_보여준다() {
+        composeRule.setContent { PlaceCard(place = place, onClick = {}, statsKnown = false) }
+
+        composeRule.onNodeWithText("–").assertIsDisplayed()
+        composeRule.onNodeWithText("평점 없음").assertDoesNotExist()
+        composeRule.onNodeWithText("아직 리뷰가 없어요").assertDoesNotExist()
+    }
+
+    @Test
+    fun 이미_받은_별점은_새로_고침_중에도_유지된다() {
+        val stats = PlaceStats(reviewCount = 1, ratingSum = 5)
+        composeRule.setContent { PlaceCard(place = place, onClick = {}, stats = stats, statsKnown = false) }
+
+        composeRule.onNodeWithText("5.0").assertIsDisplayed()
+        composeRule.onNodeWithText("–").assertDoesNotExist()
+    }
+
+    @Test
+    fun 리뷰는_있지만_태그가_없으면_상세_화면과_같은_문구() {
+        val stats = PlaceStats(reviewCount = 1, ratingSum = 4)
+        composeRule.setContent { PlaceCard(place = place, onClick = {}, stats = stats) }
+
+        composeRule.onNodeWithText("4.0").assertIsDisplayed()
+        composeRule.onNodeWithText("아직 선택된 태그가 없어요").assertIsDisplayed()
+    }
+
+    @Test
+    fun 거리가_없으면_구분점_없이_카테고리만() {
+        composeRule.setContent { PlaceCard(place = place.copy(distance = ""), onClick = {}) }
+
+        composeRule.onNodeWithText("라멘").assertIsDisplayed()
+    }
+
+    @Test
+    fun 평점_없음_뱃지는_카드_너비를_넘지_않는다() {
+        composeRule.setContent {
+            PlaceCard(modifier = Modifier.width(320.dp), name = "아주아주아주 긴 이름을 가진 숭실대 앞 혼밥 식당")
+        }
+
+        val nameBounds = composeRule.onNodeWithText("아주아주아주 긴 이름을 가진 숭실대 앞 혼밥 식당", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val badgeBounds = composeRule.onNodeWithText("평점 없음", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("이름이 뱃지를 침범함", nameBounds.right <= badgeBounds.left)
+        assertTrue("뱃지가 카드 밖으로 밀려남", badgeBounds.right <= 320.dp)
     }
 
     @Test
