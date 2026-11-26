@@ -22,3 +22,8 @@ fun Place.shortCategory(): String {
     val last = parts.lastOrNull() ?: return ""
     return if (parts.size > 2 && name.startsWith(last)) parts[parts.size - 2] else last
 }
+/** "라멘 · 350m" 형태. 카테고리나 거리가 비어 있으면 해당 부분과 구분점을 생략 */
+fun Place.categoryAndDistance(): String =
+    listOf(shortCategory(), distance.takeIf { it.isNotBlank() }?.let { "${it}m" }.orEmpty())
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")

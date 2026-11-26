@@ -27,7 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.honbap.data.model.Place
 import com.example.honbap.data.model.Review
-import com.example.honbap.data.model.shortCategory
+import com.example.honbap.data.model.categoryAndDistance
 import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.ui.favorite.FavoriteScreen
 import com.example.honbap.ui.getStarted.GetStarted
@@ -150,13 +150,20 @@ fun AppNavHost(
                     name = place.name,
                     subtitle = listOf(
                         place.roadAddress.ifBlank { place.address },
-                        place.shortCategory(),
-                        place.distance.takeIf { it.isNotBlank() }?.let { "${it}m" }.orEmpty()
+                        place.categoryAndDistance()
                     ).filter { it.isNotBlank() }.joinToString(" · "),
                     uiState = uiState,
                     onBack = { navController.popBackStack() },
                     onRetry = { retryKey++ },
                     onWriteReviewClick = { navController.navigate(Routes.writeReview(place)) },
+                    onSeeAllReviewsClick = {
+                        val loaded = uiState as? DetailUiState.Loaded
+                        if (loaded != null) scope.launch {
+                            val all = ReviewRepository().getRecentReviews(place.id, limit = loaded.stats.reviewCount.toLong())
+                            if (all is Resource.Success) uiState = loaded.copy(reviews = all.data)
+                            else Toast.makeText(context, "리뷰를 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
+                        }
+                    },
                     onKakaoMapClick = {
                         if (place.placeUrl.isBlank()) {
                             Toast.makeText(context, "카카오맵 링크가 없는 장소예요.", Toast.LENGTH_SHORT).show()
@@ -194,7 +201,7 @@ fun AppNavHost(
                 } else {
                     WriteReviewScreen(
                         placeName = place.name,
-                        categoryAndDistance = "${place.shortCategory()} · ${place.distance}m",
+                        categoryAndDistance = place.categoryAndDistance(),
                         address = place.roadAddress.ifBlank { place.address },
                         initial = myReview,
                         isSaving = isSaving,

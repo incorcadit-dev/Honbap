@@ -56,7 +56,10 @@ import com.example.honbap.ui.theme.TextTernary
 import com.example.honbap.ui.theme.Tint
 import com.example.honbap.util.timeAgo
 import java.util.Locale
-import kotlin.math.roundToInt
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.BorderDots
 import com.example.honbap.ui.theme.HonbapShapes
@@ -70,7 +73,8 @@ fun PlaceDetailScreen(
     onRetry: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
     onWriteReviewClick: () -> Unit = {},
-    onKakaoMapClick: () -> Unit = {}
+    onKakaoMapClick: () -> Unit = {},
+    onSeeAllReviewsClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -181,7 +185,12 @@ fun PlaceDetailScreen(
                                 Spacer(modifier = Modifier.height(30.dp))
                                 FeatureTagSection(litTags = uiState.stats.topTags().toSet())
                                 Spacer(modifier = Modifier.height(30.dp))
-                                ReviewSection(reviews = uiState.reviews)
+                                ReviewSection(
+                                    reviews = uiState.reviews,
+                                    // 전부 불러왔으면 '전체보기'를 숨김
+                                    hasMore = uiState.stats.reviewCount > uiState.reviews.size,
+                                    onSeeAllClick = onSeeAllReviewsClick
+                                )
                                 Spacer(modifier = Modifier.height(24.dp))
                             }
                         }
@@ -394,26 +403,47 @@ private fun RatingCard(average: Double, reviewCount: Int) {
         Text(text = String.format(Locale.US, "%.1f", average), style = HonbapTextStyles.display)
         Spacer(modifier = Modifier.width(16.dp))
         Column {
-            StarRow(filled = average.roundToInt())
+            StarRow(value = average)
             Spacer(modifier = Modifier.height(4.dp))
             Text(text = "리뷰 ${reviewCount}개 기준", style = HonbapTextStyles.caption)
         }
     }
 }
 
+/** 별 다섯 개. 평균 4.5면 네 개 반만 칠함 (반올림하면 4.5가 별 다섯 개로 보였음) */
 @Composable
-private fun StarRow(
-    filled: Int,
+internal fun StarRow(
+    value: Double,
     size: Dp = 18.dp,
     color: Color = TextPrimiry) {
-    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = "별점 ${String.format(Locale.US, "%.1f", value)}점"
+        }
+    ) {
         repeat(5) { index ->
-            Icon(
-                painter = painterResource(id = R.drawable.ic_star),
-                contentDescription = null,
-                tint = if (index < filled) color else color.copy(alpha = 0.25f),
-                modifier = Modifier.size(size)
-            )
+            val fill = (value - index).toFloat().coerceIn(0f, 1f)
+            Box(modifier = Modifier.size(size)) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_star),
+                    contentDescription = null,
+                    tint = color.copy(alpha = 0.25f),
+                    modifier = Modifier.size(size)
+                )
+                if (fill > 0f) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_star),
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier
+                            .size(size)
+                            .drawWithContent {
+                                clipRect(right = this.size.width * fill) { this@drawWithContent.drawContent() }
+                            }
+                    )
+                }
+            }
         }
     }
 }
@@ -443,7 +473,7 @@ private fun ReviewCard(review: Review) {
                     color = TextSecondary
                 )
             }
-            StarRow(filled = review.rating, size = 14.dp, color = Mint)
+            StarRow(value = review.rating.toDouble(), size = 14.dp, color = Mint)
         }
         Spacer(modifier = Modifier.height(10.dp))
         Text(text = review.text, style = HonbapTextStyles.bodyM)
@@ -451,18 +481,20 @@ private fun ReviewCard(review: Review) {
 }
 
 @Composable
-private fun ReviewSection(reviews: List<Review>, onSeeAllClick: () -> Unit = {}) {
+private fun ReviewSection(reviews: List<Review>, hasMore: Boolean, onSeeAllClick: () -> Unit = {}) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(text = "혼밥러들의 리뷰", style = HonbapTextStyles.bodyMBold)
-        Text(
-            text = "전체보기",
-            style = HonbapTextStyles.captionBold,
-            modifier = Modifier.clickable(onClick = onSeeAllClick)
-        )
+        if (hasMore) {
+            Text(
+                text = "전체보기",
+                style = HonbapTextStyles.captionBold,
+                modifier = Modifier.clickable(onClick = onSeeAllClick)
+            )
+        }
     }
     Spacer(modifier = Modifier.height(16.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

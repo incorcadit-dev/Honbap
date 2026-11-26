@@ -58,6 +58,7 @@ import com.example.honbap.ui.theme.BgColor
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.HonbapShapes
 import com.example.honbap.ui.theme.TextSecondary
+import com.example.honbap.ui.theme.TextPrimiry
 
 @Composable
 fun MainPage(
@@ -193,12 +194,11 @@ fun MainPage(
                     onBackToSearch = { textState = ""; viewModel.retry("") }
                 )
             } else if (shown.isNotEmpty()) {
-                Row {
-                    Text(
-                        text = "음식점 ${shown.size}곳",
-
-                    )
-                }
+                Text(
+                    text = "음식점 ${shown.size}곳",
+                    style = HonbapTextStyles.bodyM,
+                    color = TextSecondary
+                )
 
 
                 //Cards Container
@@ -210,6 +210,7 @@ fun MainPage(
                         PlaceCard(
                             place = it,
                             stats = placeStats[it.id],
+                            statsKnown = it.id in viewModel.statsKnownIds,
                             onClick = { onPlaceClick(it) }
                         )
                     }
@@ -256,38 +257,18 @@ fun MainPage(
                         modifier = Modifier.padding(top = 24.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        FilledTonalButton(
-                            onClick = {textState = "한식"},
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = BgColor
-                            ),
-                            border = BorderStroke(1.dp, HonbapGray)
-                        ) {
-                            Text(
-                                text = "한식"
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = { textState = "카페"},
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = BgColor
-                            ),
-                            border = BorderStroke(1.dp, HonbapGray)
-                        ) {
-                            Text(
-                                text = "카페"
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = {textState = "라멘"},
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = BgColor
-                            ),
-                            border = BorderStroke(1.dp, HonbapGray)
-                        ) {
-                            Text(
-                                text = "라멘"
-                            )
+                        when {
+                            // 검색 결과가 없는 게 아니라 불러오기에 실패했으면 검색어 추천 대신 다시 시도
+                            error != null -> SuggestionButton("다시 시도") { viewModel.retry(textState) }
+                            // 태그 정보만 실패했으면 별점/태그만 다시 불러옴
+                            selectedTag != null && places.isNotEmpty() && statsError ->
+                                SuggestionButton("다시 시도") { viewModel.refreshStats() }
+                            // 태그 결과가 없으면 검색어보다 '전체'로 돌아가는 게 맞음
+                            selectedTag != null && places.isNotEmpty() ->
+                                SuggestionButton("전체 보기") { selectedTagKey = null }
+                            else -> listOf("한식", "카페", "라멘").forEach { keyword ->
+                                SuggestionButton(keyword) { textState = keyword }
+                            }
                         }
                     }
                 }
@@ -296,6 +277,17 @@ fun MainPage(
 
         }
 
+    }
+}
+
+@Composable
+private fun SuggestionButton(text: String, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        colors = ButtonDefaults.filledTonalButtonColors(containerColor = BgColor),
+        border = BorderStroke(1.dp, HonbapGray)
+    ) {
+        Text(text = text, style = HonbapTextStyles.bodyM, color = TextPrimiry, maxLines = 1)
     }
 }
 

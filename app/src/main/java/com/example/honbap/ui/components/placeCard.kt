@@ -41,7 +41,7 @@ import com.example.honbap.R
 import com.example.honbap.data.model.Place
 import com.example.honbap.data.model.PlaceStats
 import java.util.Locale
-import com.example.honbap.data.model.shortCategory
+import com.example.honbap.data.model.categoryAndDistance
 import com.example.honbap.ui.theme.BgSurface
 import com.example.honbap.ui.theme.HonbapTextStyles
 import com.example.honbap.ui.theme.MintStrong
@@ -50,6 +50,7 @@ import com.example.honbap.ui.theme.SceletonSubtle
 import com.example.honbap.ui.theme.TextPrimiry
 import com.example.honbap.ui.theme.TextSecondary
 import com.example.honbap.ui.theme.TextTernary
+import com.example.honbap.ui.theme.Tint
 
 /** 검색, 저장한 장소 화면에서 공통으로 쓰는 음식점 카드 */
 @Composable
@@ -57,18 +58,18 @@ fun PlaceCard(
     place: Place,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    stats: PlaceStats? = null
+    stats: PlaceStats? = null,
+    statsKnown: Boolean = true
 ) {
     val reviewed = stats?.takeIf { it.reviewCount > 0 }
     PlaceCard(
         modifier = modifier,
         name = place.name,
-        subtitle = listOf(
-            place.shortCategory(),
-            place.distance.takeIf { it.isNotBlank() }?.let { "${it}m" }.orEmpty()
-        ).filter { it.isNotBlank() }.joinToString(" · "),
+        subtitle = place.categoryAndDistance(),
         rating = reviewed?.average(),
         tags = reviewed?.topTags()?.joinToString(" · ") { it.label }.orEmpty(),
+        // 통계를 이미 받은 장소는 새로 고치는 중이거나 실패해도 기존 값을 보여줌
+        statsKnown = statsKnown || stats != null,
         onClick = onClick
     )
 }
@@ -76,6 +77,7 @@ fun PlaceCard(
 /**
  * @param rating 평균 별점, 리뷰가 없으면 null이고 뱃지를 숨김
  * @param tags 리뷰어들이 많이 고른 태그, 비어 있으면 안내 문구를 보여줌
+ * @param statsKnown false면 아직 별점을 못 받은 상태(로딩 중/실패)라 '평점 없음' 대신 '–'를 보여줌
  */
 @Composable
 fun PlaceCard(
@@ -84,6 +86,7 @@ fun PlaceCard(
     subtitle: String = "라멘 · 350m",
     rating: Double? = null,
     tags: String = "",
+    statsKnown: Boolean = true,
     onClick: () -> Unit = {}
 ) {
     Card(
@@ -134,22 +137,29 @@ fun PlaceCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = tags.ifBlank { if (rating == null) "아직 리뷰가 없어요" else "선택된 태그가 없어요" },
+                    text = when {
+                        tags.isNotBlank() -> tags
+                        rating != null -> "아직 선택된 태그가 없어요"
+                        // 모르는 상태에서 '리뷰가 없어요'라고 하면 틀릴 수 있어서 비워 둠 (줄 높이는 유지)
+                        !statsKnown -> " "
+                        else -> "아직 리뷰가 없어요"
+                    },
                     color = if (tags.isBlank()) TextTernary else TextPrimiry,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (rating != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .height(32.dp)
-                        .widthIn(min = 65.dp)
-                        .background(color = MintStrong, shape = HonbapShapes.xl)
-                        .padding(horizontal = 8.dp)
-                ) {
+            // 리뷰가 없으면 같은 자리에 흐린 '평점 없음' 뱃지를 보여줘서 카드 모양을 맞춤
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .height(32.dp)
+                    .widthIn(min = 65.dp)
+                    .background(color = if (rating != null) MintStrong else Tint, shape = HonbapShapes.xl)
+                    .padding(horizontal = if (rating != null) 8.dp else 12.dp)
+            ) {
+                if (rating != null) {
                     Icon(
                         painter = painterResource(R.drawable.ic_star),
                         contentDescription = "평점",
@@ -160,6 +170,13 @@ fun PlaceCard(
                         text = String.format(Locale.US, "%.1f", rating),
                         style = HonbapTextStyles.bodyMBold,
                         color = TextPrimiry
+                    )
+                } else {
+                    Text(
+                        text = if (statsKnown) "평점 없음" else "–",
+                        style = HonbapTextStyles.captionBold,
+                        color = TextTernary,
+                        maxLines = 1
                     )
                 }
             }
