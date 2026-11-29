@@ -13,7 +13,12 @@ import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
-class ReviewRepository {
+/** 목록 카드용 통계 조회. 검색 화면 ViewModel 테스트에서 Firestore 없이 가짜로 바꿔 끼우려고 분리 */
+interface PlaceStatsSource {
+    suspend fun getStatsFor(placeIds: List<String>): Resource<Map<String, PlaceStats>>
+}
+
+class ReviewRepository : PlaceStatsSource {
     private val db = FirebaseFirestore.getInstance()
 
     suspend fun getPlaceStats(placeId: String): Resource<PlaceStats> = safeCall {
@@ -24,7 +29,7 @@ class ReviewRepository {
      * 목록 카드용으로 여러 장소의 통계를 한 번에 조회. 리뷰가 없는 장소는 결과에 없음
      * whereIn은 한 번에 30개까지라 나눠서 조회함
      */
-    suspend fun getStatsFor(placeIds: List<String>): Resource<Map<String, PlaceStats>> = safeCall {
+    override suspend fun getStatsFor(placeIds: List<String>): Resource<Map<String, PlaceStats>> = safeCall {
         placeIds.distinct().chunked(30).flatMap { chunk ->
             db.collection("places")
                 .whereIn(FieldPath.documentId(), chunk)

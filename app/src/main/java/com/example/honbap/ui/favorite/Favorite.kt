@@ -38,6 +38,11 @@ import com.example.honbap.R
 import com.example.honbap.data.model.Place
 import com.example.honbap.navigation.Routes
 import com.example.honbap.ui.components.PlaceCard
+import com.example.honbap.ui.components.PlaceCardSkeleton
+import com.example.honbap.ui.components.SwipeToRevealDelete
+import androidx.compose.runtime.mutableStateOf
+import com.example.honbap.data.model.PlaceStats
+import androidx.compose.material3.TextButton
 import com.example.honbap.ui.components.HonbapLottie
 import com.example.honbap.ui.components.MoreButton
 import com.example.honbap.ui.components.NavBar
@@ -57,11 +62,19 @@ fun FavoriteScreen(
     onFavoriteClick: () -> Unit = {},
     onMyPageClick: () -> Unit = {},
     onPlaceClick: (Place) -> Unit = {},
-    places: List<Place> = samplePlaces
+    onRemove: (Place) -> Unit = {},
+    places: List<Place> = emptyList(),
+    loading: Boolean = false,
+    error: String? = null,
+    onRetry: () -> Unit = {},
+    placeStats: Map<String, PlaceStats> = emptyMap(),
+    statsKnownIds: Set<String> = emptySet()
 ) {
     // 다시 시도 버튼을 누르면 값이 바뀌어 연결 상태를 다시 확인함
     var retryKey by remember { mutableIntStateOf(0) }
     var visibleCount by rememberSaveable { mutableIntStateOf(PLACE_PAGE_SIZE) }
+    // 삭제 버튼이 열린 카드. 한 번에 하나만 열림
+    var revealedId by rememberSaveable { mutableStateOf<String?>(null) }
     val online = rememberIsOnline(retryKey)
 
     Scaffold(
@@ -81,7 +94,7 @@ fun FavoriteScreen(
                 text = "저장한 장소",
                 style = HonbapTextStyles.headingM
             )
-            if (online) {
+            if (online && !loading && error == null) {
                 Text(
                     text = "또 가고 싶은 곳 ${places.size}곳",
                     style = HonbapTextStyles.bodyM,
@@ -99,9 +112,26 @@ fun FavoriteScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     NetworkErrorView(
-                        onRetry = { retryKey++ },
+                        onRetry = { retryKey++; onRetry() },
                         onBackToSearch = onSearchClick
                     )
+                }
+            } else if (loading) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 29.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    repeat(4) { PlaceCardSkeleton() }
+                }
+            } else if (error != null && places.isEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 80.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = error, style = HonbapTextStyles.bodyM, color = TextSecondary, textAlign = TextAlign.Center)
+                    TextButton(onClick = onRetry) {
+                        Text(text = "다시 시도", style = HonbapTextStyles.bodyMBold, color = TextPrimiry)
+                    }
                 }
             } else if (places.isEmpty()) {
                 Column(
@@ -164,12 +194,24 @@ fun FavoriteScreen(
                         contentPadding = PaddingValues(bottom = 80.dp)
                     ) {
                         items(places.take(visibleCount), key = { it.id }) {
-                            PlaceCard(
-                                place = it,
-                                // 저장 화면은 아직 별점을 불러오지 않아서 '평점 없음'이라고 단정하지 않음
-                                statsKnown = false,
-                                onClick = { onPlaceClick(it) }
-                            )
+                            val revealed = revealedId == it.id
+                            SwipeToRevealDelete(
+                                revealed = revealed,
+                                onRevealedChange = { open -> revealedId = if (open) it.id else null },
+                                onDelete = {
+                                    revealedId = null
+                                    onRemove(it)
+                                }
+                            ) {
+                                PlaceCard(
+                                    place = it,
+                                    stats = placeStats[it.id],
+                                    // 별점을 못 불러온 곳은 '평점 없음'이라고 단정하지 않음
+                                    statsKnown = it.id in statsKnownIds,
+                                    // 버튼이 열려 있으면 누를 때 상세로 가지 않고 닫기만 함
+                                    onClick = { if (revealed) revealedId = null else onPlaceClick(it) }
+                                )
+                            }
                         }
                         if (places.size > visibleCount) {
                             item {
@@ -198,16 +240,13 @@ fun FavoriteScreen(
     }
 }
 
-// 저장 기능이 생기기 전까지 쓰는 임시 데이터
-private val samplePlaces = listOf(
+private val previewPlaces = listOf(
     Place("sample-1", "멘야 소라", "음식점 > 일식 > 라멘", "", "", "서울 동작구 상도로 369", 37.4963, 126.9572, "", "350"),
-    Place("sample-2", "숭실 김밥", "음식점 > 분식 > 김밥", "", "", "서울 동작구 상도로 361", 37.4968, 126.9560, "", "420"),
-    Place("sample-3", "상도 비빔밥", "음식점 > 한식", "", "", "서울 동작구 상도로 355", 37.4972, 126.9551, "", "610"),
-    Place("sample-4", "카페 혼밥", "음식점 > 카페", "", "", "서울 동작구 사당로 50", 37.4957, 126.9585, "", "780")
+    Place("sample-2", "숭실 김밥", "음식점 > 분식 > 김밥", "", "", "서울 동작구 상도로 361", 37.4968, 126.9560, "", "420")
 )
 
 @Preview
 @Composable
 fun FavoriteScreenPreview() {
-    FavoriteScreen()
+    FavoriteScreen(places = previewPlaces)
 }

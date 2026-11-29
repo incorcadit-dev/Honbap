@@ -70,4 +70,33 @@ class PlaceDetailScreenTest {
         composeRule.onNodeWithText("첫 리뷰 쓰기").assertIsDisplayed()
         composeRule.onNodeWithText("전체보기").assertDoesNotExist()
     }
+
+    @Test
+    fun 저장하지_않은_장소는_저장_버튼이_보이고_누르면_콜백이_호출된다() {
+        var clicks = 0
+        composeRule.setContent {
+            PlaceDetailScreen(
+                name = "멘야 소라",
+                subtitle = "",
+                uiState = DetailUiState.Loading,
+                isSaved = false,
+                onBookmarkClick = { clicks++ }
+            )
+        }
+
+        composeRule.onNodeWithContentDescription("저장 해제").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("저장").performClick()
+
+        assertEquals(1, clicks)
+    }
+
+    @Test
+    fun 저장한_장소는_저장_해제_버튼으로_보인다() {
+        composeRule.setContent {
+            PlaceDetailScreen(name = "멘야 소라", subtitle = "", uiState = DetailUiState.Loading, isSaved = true)
+        }
+
+        composeRule.onNodeWithContentDescription("저장 해제").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("저장").assertDoesNotExist()
+    }
 }
