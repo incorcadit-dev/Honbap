@@ -63,6 +63,13 @@ class MainPageViewModel(
      * 검색어로 목록을 불러옴. 같은 검색어를 이미 불러왔으면 아무것도 안 함
      * 입력 중에는 0.4초 기다렸다가 호출하고, 새 검색어가 오면 이전 호출은 취소됨
      */
+// 상태 추가
+    private var page = 1
+    var isEnd by mutableStateOf(false)
+        private set
+    var loadingMore by mutableStateOf(false)
+        private set
+
     fun search(query: String, force: Boolean = false) {
         val q = query.trim()
         if (!force && q == loadedQuery && !networkError) return
@@ -72,30 +79,56 @@ class MainPageViewModel(
         loading = true
         error = null
         networkError = false
+        page = 1
+        isEnd = false
 
         searchJob = viewModelScope.launch {
             if (q.isNotEmpty()) delay(400)
-            val all = mutableListOf<Place>()
-            for (page in 1..3) {
-                val result = if (q.isEmpty()) placeRepository.getNearbyPlaces(page)
-                else placeRepository.searchPlaces(q, page)
-                when (result) {
-                    is Resource.Success -> {
-                        all.addAll(result.data)
-                        if (result.data.size < 15) break
-                    }
-                    is Resource.Error -> {
-                        error = result.message
-                        // 이미 받은 페이지가 있으면 목록을 보여주고, 하나도 없을 때만 오류 화면
-                        networkError = result.throwable is IOException && all.isEmpty()
-                        break
-                    }
+
+            val result = if (q.isEmpty()) placeRepository.getNearbyPlaces(1)
+            else placeRepository.searchPlaces(q, 1)
+
+            when (result) {
+                is Resource.Success -> {
+                    places = result.data
+                    if (result.data.size < 15) isEnd = true
+                }
+                is Resource.Error -> {
+                    error = result.message
+                    networkError = result.throwable is IOException
+                    places = emptyList()
                 }
             }
-            places = all
-            // 목록과 함께 통계 로딩 상태를 켜서 태그 필터가 잠깐 '결과 없음'을 보여주지 않게 함
             refreshStats()
             loading = false
+        }
+    }
+
+    fun loadMore() {
+        if (isEnd || loading || loadingMore) return
+
+        viewModelScope.launch {
+            loadingMore = true
+            val next = page + 1
+            val q = loadedQuery ?: return@launch
+
+            val result = if (q.isEmpty()) placeRepository.getNearbyPlaces(next)
+            else placeRepository.searchPlaces(q, next)
+
+            when (result) {
+                is Resource.Success -> {
+                    if (result.data.isEmpty()) {
+                        isEnd = true
+                    } else {
+                        places = (places + result.data).distinctBy { it.id }
+                        page = next
+                        if (result.data.size < 15) isEnd = true
+                    }
+                    refreshStats()
+                }
+                is Resource.Error -> error = result.message
+            }
+            loadingMore = false
         }
     }
 

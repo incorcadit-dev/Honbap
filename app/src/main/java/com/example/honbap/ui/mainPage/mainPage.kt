@@ -203,10 +203,10 @@ fun MainPage(
 
                 //Cards Container
                 Column(
-                    modifier = Modifier.padding(top = 19.dp).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.padding(top = 19.dp).weight(1f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    shown.take(visibleCount).forEach {
+                    shown.forEach {
                         PlaceCard(
                             place = it,
                             stats = placeStats[it.id],
@@ -214,12 +214,13 @@ fun MainPage(
                             onClick = { onPlaceClick(it) }
                         )
                     }
-                    if (shown.size > visibleCount) {
-                        MoreButton(onClick = { visibleCount += PLACE_PAGE_SIZE })
+                    if (!viewModel.isEnd) {
+                        MoreButton(onClick = { viewModel.loadMore() })
                     }
                 }
+                }
 
-            }else{
+            else{
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(top = 26.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

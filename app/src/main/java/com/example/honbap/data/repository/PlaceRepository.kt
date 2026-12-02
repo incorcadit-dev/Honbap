@@ -42,7 +42,11 @@ class PlaceRepository {
      * 키워드로 음식점 검색 (거리순)
      * @param keyword "한식", "파스타" 등
      */
-    suspend fun searchPlaces(keyword: String, page: Int = 1): Resource<List<Place>> = safeApiCall {
+    suspend fun searchPlaces(
+        keyword: String,
+        page: Int = 1,
+        categoryOnly: Boolean = false
+    ): Resource<List<Place>> = safeApiCall {
         api.searchKeyword(
             query = keyword,
             longitude = Constants.DEFAULT_LONGITUDE,
@@ -50,7 +54,9 @@ class PlaceRepository {
             radius = Constants.DEFAULT_RADIUS,
             sort = KakaoLocalApi.SORT_DISTANCE,
             page = page
-        ).documents.toPlaceList()
+        ).documents
+            .filter { !categoryOnly || it.categoryName.contains(keyword) }
+            .toPlaceList()
     }
 
     /** API 호출 공통 예외 처리 */
