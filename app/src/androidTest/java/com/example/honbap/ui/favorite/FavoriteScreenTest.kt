@@ -9,7 +9,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.honbap.data.model.Place
+import com.example.honbap.data.model.PlaceStats
+import com.example.honbap.ui.components.PLACE_CARD_SKELETON_TAG
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeLeft
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,11 +72,55 @@ class FavoriteScreenTest {
     }
 
     @Test
-    fun 기본값은_임시_데이터_4곳이다() {
-        composeRule.setContent { FavoriteScreen() }
+    fun 불러오는_중에는_스켈레톤만_보이고_개수와_빈_상태는_숨긴다() {
+        composeRule.setContent { FavoriteScreen(places = emptyList(), loading = true) }
 
-        composeRule.onNodeWithText("또 가고 싶은 곳 4곳").assertIsDisplayed()
-        composeRule.onNodeWithText("멘야 소라").assertIsDisplayed()
+        composeRule.onAllNodesWithTag(PLACE_CARD_SKELETON_TAG).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithText("또 가고 싶은 곳 0곳").assertDoesNotExist()
+        composeRule.onNodeWithText("아직 저장한 곳이 없어요").assertDoesNotExist()
+    }
+
+    @Test
+    fun 불러오기에_실패하면_메시지와_다시_시도_버튼이_보인다() {
+        var retry = 0
+        composeRule.setContent {
+            FavoriteScreen(places = emptyList(), error = "네트워크 연결을 확인해주세요.", onRetry = { retry++ })
+        }
+
+        composeRule.onNodeWithText("네트워크 연결을 확인해주세요.").assertIsDisplayed()
+        composeRule.onNodeWithText("아직 저장한 곳이 없어요").assertDoesNotExist()
+        composeRule.onNodeWithText("다시 시도").performClick()
+
+        assertEquals(1, retry)
+    }
+
+    @Test
+    fun 다시_불러오다_실패해도_기존_목록은_보여준다() {
+        composeRule.setContent { FavoriteScreen(places = places, error = "실패") }
+
+        composeRule.onNodeWithText("숭실 김밥").assertIsDisplayed()
+        composeRule.onNodeWithText("다시 시도").assertDoesNotExist()
+    }
+
+    @Test
+    fun 별점을_불러온_장소는_별점과_평점_없음을_구분해서_보여준다() {
+        composeRule.setContent {
+            FavoriteScreen(
+                places = places,
+                placeStats = mapOf("a" to PlaceStats(reviewCount = 2, ratingSum = 9)),
+                statsKnownIds = setOf("a", "b")
+            )
+        }
+
+        composeRule.onNodeWithText("4.5").assertIsDisplayed()
+        composeRule.onNodeWithText("평점 없음").assertIsDisplayed()
+    }
+
+    @Test
+    fun 별점을_모르는_장소는_평점_없음이라고_단정하지_않는다() {
+        composeRule.setContent { FavoriteScreen(places = places) }
+
+        composeRule.onNodeWithText("평점 없음").assertDoesNotExist()
     }
 
     private fun manyPlaces(count: Int) = (1..count).map {
@@ -113,5 +169,83 @@ class FavoriteScreenTest {
         composeRule.onNodeWithText("더 보기").performClick()
         list.performScrollToNode(hasText("장소 40"))
         composeRule.onNodeWithText("더 보기").assertDoesNotExist()
+    }
+
+    @Test
+    fun 왼쪽으로_밀면_오른쪽에_삭제_버튼이_보이고_카드는_남아있다() {
+        composeRule.setContent { FavoriteScreen(places = places) }
+
+        composeRule.onNodeWithText("숭실 김밥").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        val button = composeRule.onNode(hasText("삭제") and hasClickAction()).assertIsDisplayed()
+            .fetchSemanticsNode().boundsInRoot
+        val card = composeRule.onNodeWithText("숭실 김밥").assertIsDisplayed()
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("삭제 버튼이 카드 오른쪽에 있어야 함", button.left > card.left)
+        composeRule.onNodeWithText("또 가고 싶은 곳 2곳").assertIsDisplayed()
+    }
+
+    @Test
+    fun 삭제_버튼을_누르면_해당_장소로_onRemove가_호출된다() {
+        var removed: Place? = null
+        composeRule.setContent { FavoriteScreen(places = places, onRemove = { removed = it }) }
+
+        composeRule.onNodeWithText("카페 혼밥").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNode(hasText("삭제") and hasClickAction()).performClick()
+
+        assertEquals("b", removed?.id)
+    }
+
+    @Test
+    fun 밀지_않으면_삭제_버튼을_누를_수_없다() {
+        var removed: Place? = null
+        composeRule.setContent { FavoriteScreen(places = places, onRemove = { removed = it }) }
+
+        composeRule.onAllNodes(hasText("삭제") and hasClickAction()).assertCountEquals(0)
+        assertNull(removed)
+    }
+
+    @Test
+    fun 열린_카드를_누르면_상세로_가지_않고_닫힌다() {
+        var clicked: Place? = null
+        composeRule.setContent { FavoriteScreen(places = places, onPlaceClick = { clicked = it }) }
+
+        composeRule.onNodeWithText("숭실 김밥").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("숭실 김밥").performClick()
+        composeRule.waitForIdle()
+
+        assertNull(clicked)
+        composeRule.onAllNodes(hasText("삭제") and hasClickAction()).assertCountEquals(0)
+
+        // 닫힌 뒤에는 다시 상세로 감
+        composeRule.onNodeWithText("숭실 김밥").performClick()
+        assertEquals("a", clicked?.id)
+    }
+
+    @Test
+    fun 다른_카드를_열면_먼저_열린_카드는_닫힌다() {
+        composeRule.setContent { FavoriteScreen(places = places) }
+
+        composeRule.onNodeWithText("숭실 김밥").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("카페 혼밥").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasText("삭제") and hasClickAction()).assertCountEquals(1)
+    }
+
+    @Test
+    fun 오른쪽으로_밀면_다시_닫힌다() {
+        composeRule.setContent { FavoriteScreen(places = places) }
+
+        composeRule.onNodeWithText("숭실 김밥").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("숭실 김밥").performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasText("삭제") and hasClickAction()).assertCountEquals(0)
     }
 }

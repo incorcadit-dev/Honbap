@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.honbap.data.model.Place
 import com.example.honbap.data.model.PlaceStats
 import com.example.honbap.data.repository.PlaceRepository
+import com.example.honbap.data.repository.PlaceStatsSource
 import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.util.Resource
 import kotlinx.coroutines.Job
@@ -22,7 +23,7 @@ import java.io.IOException
  */
 class MainPageViewModel(
     private val placeRepository: PlaceRepository = PlaceRepository(),
-    private val reviewRepository: ReviewRepository = ReviewRepository()
+    private val reviewRepository: PlaceStatsSource = ReviewRepository()
 ) : ViewModel() {
 
     var places by mutableStateOf<List<Place>>(emptyList())

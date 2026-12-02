@@ -69,6 +69,7 @@ fun PlaceDetailScreen(
     name: String,
     subtitle: String,
     uiState: DetailUiState,
+    isSaved: Boolean = false,
     onBack: () -> Unit = {},
     onRetry: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
@@ -110,8 +111,8 @@ fun PlaceDetailScreen(
                         .padding(start = 20.dp, top = 20.dp)
                 )
                 CircleIconButton(
-                    iconRes = R.drawable.ic_bookmark,
-                    description = "저장",
+                    iconRes = if (isSaved) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark,
+                    description = if (isSaved) "저장 해제" else "저장",
                     onClick = onBookmarkClick,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

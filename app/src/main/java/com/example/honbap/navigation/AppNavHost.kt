@@ -30,6 +30,8 @@ import com.example.honbap.data.model.Review
 import com.example.honbap.data.model.categoryAndDistance
 import com.example.honbap.data.repository.ReviewRepository
 import com.example.honbap.ui.favorite.FavoriteScreen
+import com.example.honbap.ui.favorite.FavoriteViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.honbap.ui.getStarted.GetStarted
 import com.example.honbap.ui.logInPage.LogInPage
 import com.example.honbap.ui.mainPage.MainPage
@@ -130,6 +132,15 @@ fun AppNavHost(
             } else {
                 var uiState by remember(place.id) { mutableStateOf<DetailUiState>(DetailUiState.Loading) }
                 var retryKey by remember { mutableIntStateOf(0) }
+                val favorites: FavoriteViewModel = viewModel()
+
+                LaunchedEffect(Unit) { favorites.load() }
+                favorites.message?.let { msg ->
+                    LaunchedEffect(msg) {
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        favorites.messageShown()
+                    }
+                }
 
                 LaunchedEffect(place.id, retryKey) {
                     uiState = DetailUiState.Loading
@@ -153,6 +164,8 @@ fun AppNavHost(
                         place.categoryAndDistance()
                     ).filter { it.isNotBlank() }.joinToString(" · "),
                     uiState = uiState,
+                    isSaved = favorites.isSaved(place.id),
+                    onBookmarkClick = { favorites.toggle(place) },
                     onBack = { navController.popBackStack() },
                     onRetry = { retryKey++ },
                     onWriteReviewClick = { navController.navigate(Routes.writeReview(place)) },
@@ -234,7 +247,24 @@ fun AppNavHost(
             }
         }
         composable(Routes.FAVORITE) {
+            val favorites: FavoriteViewModel = viewModel()
+            // 상세 화면에서 저장/해제하고 돌아올 때마다 새로 불러옴
+            LaunchedEffect(Unit) { favorites.load() }
+            favorites.message?.let { msg ->
+                LaunchedEffect(msg) {
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    favorites.messageShown()
+                }
+            }
             FavoriteScreen(
+                // 실패하면 목록에 다시 돌아오고 토스트가 뜸
+                onRemove = { favorites.remove(it) },
+                places = favorites.places,
+                loading = favorites.loading,
+                error = favorites.error,
+                onRetry = { favorites.load() },
+                placeStats = favorites.placeStats,
+                statsKnownIds = favorites.statsKnownIds,
                 onSearchClick = { navigateToTab(Routes.MAIN) },
                 onFavoriteClick = { navigateToTab(Routes.FAVORITE) },
                 onMyPageClick = { navigateToTab(Routes.MY_PROFILE) },

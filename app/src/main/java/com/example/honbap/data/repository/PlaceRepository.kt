@@ -6,6 +6,7 @@ import com.example.honbap.data.remote.KakaoLocalApi
 import com.example.honbap.data.remote.RetrofitClient
 import com.example.honbap.util.Constants
 import com.example.honbap.util.Resource
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
@@ -21,9 +22,11 @@ import java.io.IOException
 //place.id //이런식을 데이터를 사용하면 됨
 //id,name,category,phone,address,roadAddress,lat,lng,placeUrl,keyword,cachedAt
 
-class PlaceRepository {
-
-    private val api = RetrofitClient.api
+/** api, io는 테스트에서 가짜로 바꿔 끼우기 위한 것. 앱에서는 기본값을 씀 */
+class PlaceRepository(
+    private val api: KakaoLocalApi = RetrofitClient.api,
+    private val io: CoroutineDispatcher = Dispatchers.IO
+) {
 
     /**
      * 숭실대 주변 음식점 전체 조회 (거리순)
@@ -55,7 +58,7 @@ class PlaceRepository {
 
     /** API 호출 공통 예외 처리 */
     private suspend fun <T> safeApiCall(block: suspend () -> T): Resource<T> =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             try {
                 Resource.Success(block())
             } catch (e: HttpException) {
